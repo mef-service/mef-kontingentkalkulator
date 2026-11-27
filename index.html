@@ -11,23 +11,45 @@
 <meta property="og:site_name" content="Maskinentreprenørenes Forbund">
 <meta property="og:title" content="Kontingentkalkulator – MEF">
 <meta property="og:description" content="Se hva MEF-medlemskapet koster for din bedrift.">
-<meta name="theme-color" content="#00667D">
+<meta name="theme-color" content="#0D411B">
 <style>
+  /* Alle farger er samlet her. Resten av stilarket bruker bare variablene.
+     Bytt palett ved å endre fargene, eller rollene under som peker på dem.
+     Unntak: theme-color i <head> må være en fast fargekode. Logoen er et bilde. */
   :root {
     color-scheme: light;
-    --turkis: #00667D;
-    --blaa-800: #013C56;
-    --blaa-400: #80A6B6;
-    --blaa-200: #D5E1E7;
+
+    /* Palett fra MEFs profilhåndbok */
+    --gronn-700: #0D411B;
+    --gronn-500: #578665;
+    --gronn-300: #95B9A0;
+    --gronn-200: #C3D9CA;
     --brun-20: #FAF7F5;
     --brun-100: #E9E1D9;
     --brun-200: #E4D9CF;
-    --brun-300: #CCB9A8;
     --gul-200: #F8F2B6;
-    --tekst: #000000;
-    --dempet: #595959;
-    --feil: #9B1C1C;
+    --graa-700: #595959;
+    --graa-500: #8C8C8C;
+    --roed-700: #9B1C1C;
+    --svart: #000000;
     --hvit: #FFFFFF;
+
+    /* Roller. Kontrast er målt mot bakgrunnen fargen står på. */
+    --tekst: var(--svart);
+    --dempet: var(--graa-700);
+    --feil: var(--roed-700);
+    --felt-kant: var(--graa-500);
+    --hoved: var(--gronn-700);          /* lenker, knapper og utskrift. 11,7:1 på hvit */
+    --fokus: var(--gronn-700);          /* fokusring på lys bakgrunn */
+    --infokant: var(--gronn-300);       /* venstrekant på infoboksen */
+    --sirkel: var(--gronn-200);         /* sirklene i «Slik regner kalkulatoren» */
+    --sirkel-tekst: var(--gronn-700);   /* 7,9:1 */
+    --uthevet: var(--gronn-200);        /* gruppen til lønnen i tabellen */
+    --kort-bakgrunn: var(--gronn-700);  /* resultatkortet */
+    --kort-tekst: var(--hvit);          /* 11,7:1 */
+    --kort-dempet: var(--gronn-200);    /* etiketter og tomtilstand i kortet. 7,9:1 */
+    --kort-linje: var(--gronn-300);     /* skillelinjer i kortet. 5,4:1 */
+    --kort-fokus: var(--gronn-200);     /* fokusring i kortet. 7,9:1 */
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -40,8 +62,8 @@
     font-size: 1rem;
     line-height: 1.5;
   }
-  a { color: var(--turkis); }
-  :focus-visible { outline: 3px solid var(--blaa-800); outline-offset: 2px; }
+  a { color: var(--hoved); }
+  :focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -84,7 +106,7 @@
     max-width: 46rem;
     font-size: 0.875rem;
     color: var(--dempet);
-    border-left: 4px solid var(--brun-300);
+    border-left: 4px solid var(--infokant);
     padding: 0.25rem 0 0.25rem 0.875rem;
     margin: 0 0 1.5rem;
   }
@@ -116,7 +138,7 @@
     font-variant-numeric: tabular-nums;
     color: var(--tekst);
     background: var(--hvit);
-    border: 1px solid #8C8C8C;
+    border: 1px solid var(--felt-kant);
     border-radius: 0.5rem;
     padding: 0.5rem 3rem 0.5rem 0.75rem;
     width: 100%;
@@ -133,8 +155,8 @@
   .hjelp + .hjelp { margin-top: 0.5rem; }
 
   .resultat {
-    background: var(--turkis);
-    color: var(--hvit);
+    background: var(--kort-bakgrunn);
+    color: var(--kort-tekst);
     border-radius: 1rem;
     padding: 1.25rem;
     display: flex;
@@ -160,9 +182,9 @@
     justify-content: space-between;
     column-gap: 1rem;
     padding: 0.5rem 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    border-top: 1px solid var(--kort-linje);
   }
-  .tall dt { opacity: 0.88; }
+  .tall dt { color: var(--kort-dempet); }
   .tall dd { margin: 0 0 0 auto; font-weight: bold; text-align: right; }
   .lokal { font-size: 0.875rem; margin: 0 0 1.25rem; }
   .handlinger { margin-top: auto; display: flex; gap: 0.75rem; flex-wrap: wrap; }
@@ -173,13 +195,13 @@
     border-radius: 0.625rem;
     padding: 0.625rem 1rem;
     min-height: 2.75rem;
-    border: 2px solid var(--hvit);
-    background: var(--hvit);
-    color: var(--turkis);
+    border: 2px solid var(--kort-tekst);
+    background: var(--kort-tekst);
+    color: var(--kort-bakgrunn);
   }
-  .handling.sekundaer { background: transparent; color: var(--hvit); }
-  .resultat :focus-visible { outline-color: var(--gul-200); }
-  .tom { font-size: 1.125rem; margin: auto 0; opacity: 0.92; }
+  .handling.sekundaer { background: transparent; color: var(--kort-tekst); }
+  .resultat :focus-visible { outline-color: var(--kort-fokus); }
+  .tom { font-size: 1.125rem; margin: auto 0; color: var(--kort-dempet); }
 
   .metode {
     margin-top: 2.5rem;
@@ -202,8 +224,8 @@
     position: absolute; left: 0; top: -0.05rem;
     width: 1.75rem; height: 1.75rem;
     border-radius: 50%;
-    background: var(--blaa-200);
-    color: var(--blaa-800);
+    background: var(--sirkel);
+    color: var(--sirkel-tekst);
     font-weight: bold;
     font-size: 0.9375rem;
     display: flex; align-items: center; justify-content: center;
@@ -212,14 +234,14 @@
     font: inherit;
     font-weight: bold;
     cursor: pointer;
-    border: 2px solid var(--turkis);
+    border: 2px solid var(--hoved);
     background: var(--hvit);
-    color: var(--turkis);
+    color: var(--hoved);
     border-radius: 0.625rem;
     padding: 0.625rem 1rem;
     min-height: 2.75rem;
   }
-  .vis-tabell[aria-expanded="true"] { background: var(--turkis); color: var(--hvit); }
+  .vis-tabell[aria-expanded="true"] { background: var(--hoved); color: var(--hvit); }
   .tabellboks { margin-top: 1.25rem; }
   .tabellboks p { font-size: 0.875rem; color: var(--dempet); margin: 0 0 0.75rem; }
   .rulle { overflow-x: auto; }
@@ -242,7 +264,7 @@
     border-bottom: 2px solid var(--brun-200);
     vertical-align: bottom;
   }
-  .grupper tr.valgt td { background: var(--gul-200); font-weight: bold; }
+  .grupper tr.valgt td { background: var(--uthevet); font-weight: bold; }
   .nowrap { white-space: nowrap; }
 
   .bunn { border-top: 1px solid var(--brun-200); background: var(--brun-20); }
@@ -272,8 +294,8 @@
 
   @media print {
     @page { size: A4; margin: 18mm 18mm 16mm; }
-    body { font-size: 10.5pt; line-height: 1.45; background: #fff; }
-    .topp { border-bottom: 2px solid var(--turkis); }
+    body { font-size: 10.5pt; line-height: 1.45; background: var(--hvit); }
+    .topp { border-bottom: 2px solid var(--hoved); }
     .topp-inner { padding: 0 0 8pt; }
     .topp .merke, .bunn { display: none !important; }
     .logo { height: 44pt; }
@@ -281,13 +303,13 @@
     main > *:not(#utskrift) { display: none !important; }
     #utskrift { display: block !important; }
   }
-  .ut h1 { font-size: 18pt; color: var(--turkis); margin: 0 0 6pt; letter-spacing: 0; }
+  .ut h1 { font-size: 18pt; color: var(--hoved); margin: 0 0 6pt; letter-spacing: 0; }
   .ut .intro { margin: 0 0 12pt; }
   .ut table { border-collapse: collapse; width: 100%; margin: 0 0 12pt; font-variant-numeric: tabular-nums; }
   .ut th, .ut td { text-align: left; padding: 5pt 8pt; border-bottom: 1px solid var(--brun-200); vertical-align: top; }
   .ut th { width: 55%; font-weight: normal; color: var(--dempet); }
-  .ut tr.hoved td, .ut tr.hoved th { font-weight: bold; font-size: 12pt; color: var(--turkis); }
-  .ut h2 { font-size: 11.5pt; margin: 12pt 0 4pt; color: var(--blaa-800); }
+  .ut tr.hoved td, .ut tr.hoved th { font-weight: bold; font-size: 12pt; color: var(--hoved); }
+  .ut h2 { font-size: 11.5pt; margin: 12pt 0 4pt; color: var(--hoved); }
   .ut p { margin: 0 0 6pt; }
   .ut ol { margin: 0 0 6pt; padding-left: 16pt; }
   .ut li { margin: 0 0 3pt; }
