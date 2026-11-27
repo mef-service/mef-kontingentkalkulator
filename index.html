@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Indekskalkulator – MEF (prototype)</title>
+<title>Kontingentkalkulator – MEF (prototype)</title>
+<meta name="description" content="Se hva MEF-medlemskapet koster for din bedrift. Prototype med veiledende beløp.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="Maskinentreprenørenes Forbund">
+<meta property="og:title" content="Kontingentkalkulator – MEF">
+<meta property="og:description" content="Se hva MEF-medlemskapet koster for din bedrift.">
+<meta name="theme-color" content="#00667D">
 <style>
   :root {
     color-scheme: light;
@@ -19,9 +26,11 @@
     --gul-200: #F8F2B6;
     --tekst: #000000;
     --dempet: #595959;
+    --feil: #9B1C1C;
     --hvit: #FFFFFF;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
@@ -33,25 +42,28 @@
   }
   a { color: var(--turkis); }
   :focus-visible { outline: 3px solid var(--blaa-800); outline-offset: 2px; }
-
-  .topp {
-    border-bottom: 1px solid var(--brun-200);
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }
+
+  /* Mobil først: grunnoppsettet er for telefon, bredere skjermer får mer luft. */
+  .topp { border-bottom: 1px solid var(--brun-200); }
   .topp-inner, main, .bunn-inner {
     max-width: 68rem;
     margin: 0 auto;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
   .topp-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
   }
-  .logo { display: block; height: 3.75rem; width: auto; }
+  .logo { display: block; height: 3rem; width: auto; }
   .merke {
     font-size: 0.875rem;
     font-weight: bold;
@@ -60,106 +72,99 @@
     border-radius: 999px;
   }
 
-  main { padding-top: 2.5rem; padding-bottom: 3rem; }
+  main { padding-top: 1.75rem; padding-bottom: 2.5rem; }
   h1 {
-    font-size: 2.25rem;
+    font-size: 1.875rem;
     line-height: 1.15;
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.625rem;
     letter-spacing: -0.01em;
   }
-  .ingress { font-size: 1.125rem; max-width: 40rem; margin: 0 0 1.5rem; }
+  .ingress { font-size: 1.125rem; max-width: 40rem; margin: 0 0 1.25rem; }
   .varsel {
     max-width: 46rem;
     font-size: 0.875rem;
     color: var(--dempet);
     border-left: 4px solid var(--brun-300);
     padding: 0.25rem 0 0.25rem 0.875rem;
-    margin: 0 0 2rem;
+    margin: 0 0 1.5rem;
+  }
+  .merknad {
+    max-width: 46rem;
+    background: var(--gul-200);
+    border-radius: 0.625rem;
+    padding: 0.75rem 1rem;
+    margin: 0 0 1.5rem;
+    font-weight: bold;
   }
 
   .kalkulator {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
   .skjema {
     background: var(--brun-20);
     border: 1px solid var(--brun-100);
     border-radius: 1rem;
-    padding: 1.75rem;
+    padding: 1.25rem;
   }
-  fieldset { border: 0; margin: 0 0 1.25rem; padding: 0; min-width: 0; }
-  .perioder fieldset { margin-bottom: 0; }
-  legend, .etikett {
-    font-weight: bold;
-    font-size: 1rem;
-    margin-bottom: 0.5rem;
-    padding: 0;
-  }
-  .indeksvalg { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-  .indeksknapp {
+  .etikett { display: block; font-weight: bold; margin: 0 0 0.5rem; }
+  .belop { position: relative; max-width: 20rem; }
+  .belop input {
     font: inherit;
-    font-weight: bold;
-    cursor: pointer;
-    border: 2px solid var(--turkis);
-    background: var(--hvit);
-    color: var(--turkis);
-    border-radius: 0.625rem;
-    padding: 0.625rem 1.125rem;
-  }
-  .indeksknapp[aria-pressed="true"] { background: var(--turkis); color: var(--hvit); }
-  .siste { font-size: 0.875rem; color: var(--dempet); margin: 0.625rem 0 0; }
-
-  .belop { position: relative; max-width: 16rem; }
-  input, select {
-    font: inherit;
+    font-size: 1.375rem;
+    font-variant-numeric: tabular-nums;
     color: var(--tekst);
     background: var(--hvit);
     border: 1px solid #8C8C8C;
     border-radius: 0.5rem;
-    padding: 0.625rem 0.75rem;
+    padding: 0.5rem 3rem 0.5rem 0.75rem;
     width: 100%;
-    min-height: 2.875rem;
+    min-height: 3.25rem;
   }
-  .belop input { padding-right: 2.75rem; font-size: 1.25rem; }
+  .belop input[aria-invalid="true"] { border: 2px solid var(--feil); }
   .belop span {
     position: absolute; right: 0.875rem; top: 50%; transform: translateY(-50%);
-    color: var(--dempet); pointer-events: none;
+    color: var(--dempet); pointer-events: none; font-size: 1.125rem;
   }
-  .perioder { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-  .periode { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.5rem; }
-  .feil { color: #9B1C1C; font-size: 0.875rem; margin: 0.375rem 0 0; }
+  .feil { color: var(--feil); font-size: 0.875rem; font-weight: bold; margin: 0.375rem 0 0; }
   .feil:empty { display: none; }
-  .hint { font-size: 0.875rem; color: var(--dempet); margin: 0.75rem 0 0; }
+  .hjelp { font-size: 0.875rem; color: var(--dempet); margin: 0.75rem 0 0; max-width: 30rem; }
+  .hjelp + .hjelp { margin-top: 0.5rem; }
 
   .resultat {
     background: var(--turkis);
     color: var(--hvit);
     border-radius: 1rem;
-    padding: 1.75rem;
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
+    min-height: 9rem;
+    scroll-margin-top: 1rem;
   }
-  .resultat .fra { font-size: 1.125rem; margin: 0; }
+  .innhold { display: flex; flex-direction: column; flex: 1; }
+  .resultat .fra { font-size: 1.0625rem; margin: 0; }
   .resultat .verdi {
-    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    font-size: clamp(2.5rem, 12vw, 3.5rem);
     font-weight: bold;
     line-height: 1.05;
-    margin: 0.5rem 0 0.25rem;
+    margin: 0.375rem 0 0.25rem;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
   }
-  .resultat .til { font-size: 1.125rem; margin: 0 0 1.5rem; }
-  .tall {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.375rem 1.25rem;
-    margin: 0 0 1.5rem;
-    font-variant-numeric: tabular-nums;
+  .resultat .til { font-size: 1.0625rem; margin: 0 0 1.25rem; }
+  .tall { margin: 0 0 1rem; font-variant-numeric: tabular-nums; }
+  .tall .rad {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 1rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
   }
-  .tall dt { opacity: 0.85; }
-  .tall dd { margin: 0; font-weight: bold; }
+  .tall dt { opacity: 0.88; }
+  .tall dd { margin: 0 0 0 auto; font-weight: bold; text-align: right; }
+  .lokal { font-size: 0.875rem; margin: 0 0 1.25rem; }
   .handlinger { margin-top: auto; display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .handling {
     font: inherit;
@@ -167,19 +172,14 @@
     cursor: pointer;
     border-radius: 0.625rem;
     padding: 0.625rem 1rem;
+    min-height: 2.75rem;
     border: 2px solid var(--hvit);
     background: var(--hvit);
     color: var(--turkis);
   }
   .handling.sekundaer { background: transparent; color: var(--hvit); }
   .resultat :focus-visible { outline-color: var(--gul-200); }
-  .tom { font-size: 1.125rem; margin: auto 0; }
-
-  .graf { margin-top: 2.5rem; }
-  .graf h2, .metode h2 { font-size: 1.375rem; margin: 0 0 0.5rem; }
-  .graf p { color: var(--dempet); margin: 0 0 1rem; font-size: 0.9375rem; }
-  .graf svg { display: block; width: 100%; height: auto; }
-  .graf text { font-family: Arial, sans-serif; font-size: 12px; fill: var(--dempet); }
+  .tom { font-size: 1.125rem; margin: auto 0; opacity: 0.92; }
 
   .metode {
     margin-top: 2.5rem;
@@ -187,14 +187,63 @@
     border-top: 1px solid var(--brun-200);
     max-width: 46rem;
   }
-  .metode p { margin: 0 0 0.875rem; }
-  .formel {
-    display: inline-block;
-    background: var(--blaa-200);
-    border-radius: 0.5rem;
-    padding: 0.5rem 0.875rem;
-    font-weight: bold;
+  .metode h2 { font-size: 1.375rem; margin: 0 0 1rem; }
+  .metode p { margin: 0 0 1rem; }
+  .steg { list-style: none; margin: 0 0 1.25rem; padding: 0; counter-reset: steg; }
+  .steg li {
+    counter-increment: steg;
+    position: relative;
+    padding-left: 2.5rem;
+    margin: 0 0 0.875rem;
+    min-height: 1.75rem;
   }
+  .steg li::before {
+    content: counter(steg);
+    position: absolute; left: 0; top: -0.05rem;
+    width: 1.75rem; height: 1.75rem;
+    border-radius: 50%;
+    background: var(--blaa-200);
+    color: var(--blaa-800);
+    font-weight: bold;
+    font-size: 0.9375rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .vis-tabell {
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    border: 2px solid var(--turkis);
+    background: var(--hvit);
+    color: var(--turkis);
+    border-radius: 0.625rem;
+    padding: 0.625rem 1rem;
+    min-height: 2.75rem;
+  }
+  .vis-tabell[aria-expanded="true"] { background: var(--turkis); color: var(--hvit); }
+  .tabellboks { margin-top: 1.25rem; }
+  .tabellboks p { font-size: 0.875rem; color: var(--dempet); margin: 0 0 0.75rem; }
+  .rulle { overflow-x: auto; }
+  .grupper {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .grupper th, .grupper td {
+    padding: 0.375rem 0.375rem;
+    border-bottom: 1px solid var(--brun-100);
+    text-align: right;
+    vertical-align: top;
+  }
+  .grupper th:first-child, .grupper td:first-child { text-align: left; padding-left: 0.25rem; }
+  .grupper thead th {
+    font-size: 0.8125rem;
+    color: var(--dempet);
+    border-bottom: 2px solid var(--brun-200);
+    vertical-align: bottom;
+  }
+  .grupper tr.valgt td { background: var(--gul-200); font-weight: bold; }
+  .nowrap { white-space: nowrap; }
 
   .bunn { border-top: 1px solid var(--brun-200); background: var(--brun-20); }
   .bunn-inner { padding-top: 1.5rem; padding-bottom: 1.5rem; font-size: 0.875rem; color: var(--dempet); }
@@ -202,16 +251,23 @@
 
   .kun-utskrift { display: none; }
 
-  @media (max-width: 52rem) {
-    .kalkulator { grid-template-columns: 1fr; }
+  @media (min-width: 34rem) {
+    .grupper { font-size: 0.9375rem; }
+    .grupper th, .grupper td { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .topp-inner, main, .bunn-inner { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .topp-inner { padding-top: 1rem; padding-bottom: 1rem; }
+    .logo { height: 3.75rem; }
+    main { padding-top: 2.5rem; padding-bottom: 3rem; }
+    h1 { font-size: 2.25rem; margin-bottom: 0.75rem; }
+    .varsel { margin-bottom: 2rem; }
+    .skjema, .resultat { padding: 1.75rem; }
   }
-  @media (max-width: 34rem) {
-    .topp-inner, main, .bunn-inner { padding-left: 1rem; padding-right: 1rem; }
-    h1 { font-size: 1.875rem; }
-    .skjema, .resultat { padding: 1.25rem; }
-    .perioder { grid-template-columns: 1fr; }
-    .logo { height: 3rem; }
-    .indeksknapp { flex: 1 1 0; padding-left: 0.5rem; padding-right: 0.5rem; }
+  @media (min-width: 52rem) {
+    .kalkulator {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
   }
 
   @media print {
@@ -227,15 +283,16 @@
   }
   .ut h1 { font-size: 18pt; color: var(--turkis); margin: 0 0 6pt; letter-spacing: 0; }
   .ut .intro { margin: 0 0 12pt; }
-  .ut table { border-collapse: collapse; width: 100%; margin: 0 0 14pt; font-variant-numeric: tabular-nums; }
-  .ut th, .ut td { text-align: left; padding: 6pt 8pt; border-bottom: 1px solid var(--brun-200); vertical-align: top; }
-  .ut th { width: 38%; font-weight: normal; color: var(--dempet); }
-  .ut tr.hoved td { font-weight: bold; font-size: 13pt; color: var(--turkis); }
-  .ut h2 { font-size: 11.5pt; margin: 12pt 0 3pt; color: var(--blaa-800); }
+  .ut table { border-collapse: collapse; width: 100%; margin: 0 0 12pt; font-variant-numeric: tabular-nums; }
+  .ut th, .ut td { text-align: left; padding: 5pt 8pt; border-bottom: 1px solid var(--brun-200); vertical-align: top; }
+  .ut th { width: 55%; font-weight: normal; color: var(--dempet); }
+  .ut tr.hoved td, .ut tr.hoved th { font-weight: bold; font-size: 12pt; color: var(--turkis); }
+  .ut h2 { font-size: 11.5pt; margin: 12pt 0 4pt; color: var(--blaa-800); }
   .ut p { margin: 0 0 6pt; }
-  .ut .regnestykke { background: var(--blaa-200); padding: 6pt 9pt; border-radius: 4pt; font-weight: bold; display: inline-block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ut ol { margin: 0 0 6pt; padding-left: 16pt; }
+  .ut li { margin: 0 0 3pt; }
   .ut .kilde { margin-top: 14pt; padding-top: 8pt; border-top: 1px solid var(--brun-200); font-size: 9pt; color: var(--dempet); }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -253,360 +310,312 @@
 </header>
 
 <main>
-  <h1>Indekskalkulator</h1>
-  <p class="ingress">Se hva en pris tilsvarer etter indeksregulering med kostnadsindeksen for anleggsmaskiner eller skogsmaskiner fra NTNU.</p>
-  <p class="varsel">Dette er en prototype som fortsatt er under utvikling. Tallene er kontrollert mot NTNUs siste oversikter: november 2026 for anleggsmaskiner og 3. kvartal 2026 for skogsmaskiner. Skogsmaskinindeksen mangler tall for 4. kvartal 2013, 2014 og 2016. Har du tilbakemeldinger om denne? Send e-post til <a href="mailto:audun.ueland@mef.no?subject=Tilbakemelding%20p%C3%A5%20indekskalkulatoren">audun.ueland@mef.no</a> og <a href="mailto:fredrik.tronhuus@mef.no?subject=Tilbakemelding%20p%C3%A5%20indekskalkulatoren">fredrik.tronhuus@mef.no</a>.</p>
+  <h1>Kontingentkalkulator</h1>
+  <p class="ingress">Se hva MEF-medlemskapet koster for din bedrift.</p>
+  <p class="varsel">Dette er en prototype. Satsene <span id="gjelderVerb">gjelder</span> fra <span id="gyldigFra"></span> til <span id="gyldigTil"></span>, og beløpene er veiledende. Tilbakemeldinger kan sendes til <a href="mailto:audun.ueland@mef.no?subject=Tilbakemelding%20p%C3%A5%20kontingentkalkulatoren">audun.ueland@mef.no</a>.</p>
+  <p class="merknad" id="merknad" role="status" hidden></p>
 
   <section class="kun-utskrift" id="utskrift" aria-hidden="true"></section>
 
   <section class="kalkulator" aria-label="Kalkulator">
     <form class="skjema" id="skjema" novalidate>
-      <fieldset>
-        <legend>Indeks</legend>
-        <div class="indeksvalg">
-          <button type="button" class="indeksknapp" data-indeks="anl" aria-pressed="true">Anleggsmaskiner</button>
-          <button type="button" class="indeksknapp" data-indeks="skog" aria-pressed="false">Skogsmaskiner</button>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <label class="etikett" for="belop">Beløp</label>
-        <div class="belop">
-          <input id="belop" name="belop" type="text" inputmode="decimal" autocomplete="off" value="825" aria-describedby="belopFeil">
-          <span aria-hidden="true">kr</span>
-        </div>
-        <p class="feil" id="belopFeil" role="alert"></p>
-      </fieldset>
-
-      <div class="perioder">
-        <fieldset>
-          <legend>Fra</legend>
-          <div class="periode">
-            <select id="fraAar" aria-label="Fra år"></select>
-            <select id="fraDel" aria-label="Fra måned"></select>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Til</legend>
-          <div class="periode">
-            <select id="tilAar" aria-label="Til år"></select>
-            <select id="tilDel" aria-label="Til måned"></select>
-          </div>
-        </fieldset>
+      <label class="etikett" for="lonn">Bedriftens lønn i <span id="lonnsaar"></span></label>
+      <div class="belop">
+        <input id="lonn" name="lonn" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" maxlength="30" aria-describedby="lonnFeil lonnHjelp lonnHjelp2">
+        <span aria-hidden="true">kr</span>
       </div>
-      <p class="hint" id="periodeHint"></p>
+      <p class="feil" id="lonnFeil"></p>
+      <p class="hjelp" id="lonnHjelp">Grunnlaget for arbeidsgiveravgift, uten pensjonspremier. Skriv inn lønn, ikke omsetning.</p>
+      <p class="hjelp" id="lonnHjelp2">Enkeltpersonforetak, ANS og andre uten lønnsinnberetning: skriv 0.</p>
     </form>
 
-    <section class="resultat" id="resultat" aria-live="polite" aria-label="Resultat"></section>
+    <section class="resultat" id="resultat" aria-labelledby="resultatTittel">
+      <h2 class="sr-only" id="resultatTittel">Resultat</h2>
+      <p class="tom" id="tom">Skriv inn lønnen for å se hva medlemskapet koster.</p>
+      <div class="innhold" id="innhold" hidden>
+        <p class="fra" id="rFra"></p>
+        <p class="verdi" id="rSum"></p>
+        <p class="til">per år, uten mva</p>
+        <dl class="tall">
+          <div class="rad"><dt>Gruppe</dt><dd id="rGruppe"></dd></div>
+          <div class="rad"><dt>Årsavgift til MEF</dt><dd id="rAarsavgift"></dd></div>
+          <div class="rad"><dt>Serviceavgift til MEF Service AS</dt><dd id="rService"></dd></div>
+          <div class="rad"><dt id="rMvaEtikett"></dt><dd id="rMva"></dd></div>
+          <div class="rad"><dt id="rHalvaarEtikett"></dt><dd id="rHalvaar"></dd></div>
+        </dl>
+        <p class="lokal">Lokalkontingent til avdelingen kommer i tillegg.</p>
+        <div class="handlinger">
+          <button type="button" class="handling" id="kopier">Kopier resultat</button>
+          <button type="button" class="handling sekundaer" id="skrivUt">Skriv ut</button>
+        </div>
+      </div>
+    </section>
   </section>
-
-  <section class="graf" aria-labelledby="grafTittel">
-    <h2 id="grafTittel">Utviklingen i indeksen</h2>
-    <p id="grafTekst"></p>
-    <svg id="grafSvg" viewBox="0 0 800 260" preserveAspectRatio="xMinYMin meet" role="img" aria-labelledby="grafTittel grafTekst"></svg>
-  </section>
+  <p class="sr-only" id="kunngjoring" aria-live="polite"></p>
 
   <section class="metode" aria-labelledby="metodeTittel">
     <h2 id="metodeTittel">Slik regner kalkulatoren</h2>
-    <p><span class="formel">Ny pris = beløp × indeks til ÷ indeks fra</span></p>
-    <p>Kalkulatoren bruker indekstallene slik NTNU oppgir dem. Endringen i prosent vises med én desimal, men den nye prisen regnes ut fra de eksakte indekstallene.</p>
-    <p id="metodeIndeks"></p>
-    <p>Indeksene omfatter kostnader til avskrivning, renter, reparasjon, vedlikehold og drift, inkludert førerlønn. De omfatter ikke materialer.</p>
-    <p>Indeksen måler hvordan kostnadene endrer seg over tid, ikke hva en maskin eller en timepris bør koste. Kalkulatoren bruker totalindeksen, som er den samme uansett maskintype og størrelse.</p>
-    <p>Indeksen omfatter også drivstoff, men bare som én av flere kostnader. Når dieselprisen stiger mye, stiger derfor indeksen mindre enn dieselprisen. Er prisen avtalt uten drivstoff, kan reguleringen bli noe for høy eller for lav, avhengig av hvordan dieselprisen har utviklet seg i perioden.</p>
-    <p>Indeksen er et hjelpemiddel for å regulere priser løpende, for eksempel gjennom et kontraktsår. Den fanger ikke opp alle kostnader, som kurs, ventetid eller for lite oppdrag. Over flere år bør prisen derfor også forhandles på nytt, og så reguleres med indeksen mellom forhandlingene.</p>
-    <p>Kalkulatoren er et hjelpemiddel. Hvilken indeks og hvilke perioder som skal brukes, avgjøres av kontrakten.</p>
+    <ol class="steg" role="list">
+      <li>Lønnen plasserer bedriften i en av <span id="antallGrupper"></span> grupper.</li>
+      <li>Kontingenten er årsavgift til MEF (<span id="stegSats"></span> av lønnen, minst <span id="stegMin"></span> og høyst <span id="stegMaks"></span>) pluss serviceavgift til MEF Service AS etter gruppen.</li>
+      <li>Kontingenten faktureres forskuddsvis per halvår etter antall dager.</li>
+    </ol>
+    <p id="avvik"></p>
+    <button type="button" class="vis-tabell" id="visTabell" aria-expanded="false" aria-controls="tabellboks">Vis tabellen</button>
+    <div class="tabellboks" id="tabellboks" hidden>
+      <p id="tabellInfo"></p>
+      <div class="rulle">
+        <table class="grupper">
+          <caption class="sr-only">Grupper og serviceavgift</caption>
+          <thead>
+            <tr><th scope="col">Gruppe</th><th scope="col">Lønn fra–til, kr</th><th scope="col">Serviceavgift<br>per år, kr</th></tr>
+          </thead>
+          <tbody id="tabellRader"></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 </main>
 
 <footer class="bunn">
   <div class="bunn-inner">
-    <p>Kostnadsindeksene beregnes av NTNU og publiseres av Maskinentreprenørenes Forbund. <a href="https://www.mef.no">mef.no</a></p>
+    <p>Kilde for satsene: <span id="bunnKilde"></span>. Maskinentreprenørenes Forbund – <a href="https://www.mef.no">mef.no</a></p>
   </div>
 </footer>
 
-<script>
-const DATA = {"anl": {"2005-01": 374.7, "2005-02": 376.1, "2005-03": 379.7, "2005-04": 379.8, "2005-05": 378.8, "2005-06": 379.8, "2005-07": 381.9, "2005-08": 384.4, "2005-09": 386.1, "2005-10": 389.8, "2005-11": 390.2, "2005-12": 387.3, "2006-01": 388.3, "2006-02": 388.5, "2006-03": 389.1, "2006-04": 390.1, "2006-05": 389.8, "2006-06": 389.8, "2006-07": 391.7, "2006-08": 393.1, "2006-09": 391.5, "2006-10": 390.3, "2006-11": 389.3, "2006-12": 389.3, "2007-01": 391.0, "2007-02": 391.3, "2007-03": 394.2, "2007-04": 395.9, "2007-05": 396.3, "2007-06": 411.5, "2007-07": 413.9, "2007-08": 414.3, "2007-09": 425.1, "2007-10": 429.2, "2007-11": 437.9, "2007-12": 439.6, "2008-01": 449.2, "2008-02": 451.4, "2008-03": 452.4, "2008-04": 453.5, "2008-05": 461.5, "2008-06": 463.2, "2008-07": 470.8, "2008-08": 465.6, "2008-09": 463.0, "2008-10": 459.5, "2008-11": 454.2, "2008-12": 444.8, "2009-01": 446.7, "2009-02": 445.3, "2009-03": 448.3, "2009-04": 449.0, "2009-05": 446.2, "2009-06": 450.5, "2009-07": 446.1, "2009-08": 448.6, "2009-09": 448.9, "2009-10": 447.9, "2009-11": 452.5, "2009-12": 451.3, "2010-01": 451.3, "2010-02": 455.0, "2010-03": 453.1, "2010-04": 455.6, "2010-05": 456.4, "2010-06": 455.9, "2010-07": 462.5, "2010-08": 460.6, "2010-09": 464.0, "2010-10": 467.5, "2010-11": 467.4, "2010-12": 469.7, "2011-01": 475.5, "2011-02": 478.9, "2011-03": 482.6, "2011-04": 485.7, "2011-05": 482.1, "2011-06": 489.3, "2011-07": 491.2, "2011-08": 489.1, "2011-09": 492.2, "2011-10": 494.6, "2011-11": 496.8, "2011-12": 494.0, "2012-01": 499.5, "2012-02": 498.6, "2012-03": 498.2, "2012-04": 499.4, "2012-05": 497.4, "2012-06": 506.8, "2012-07": 512.2, "2012-08": 515.6, "2012-09": 515.1, "2012-10": 515.1, "2012-11": 511.4, "2012-12": 509.2, "2013-01": 508.4, "2013-02": 511.2, "2013-03": 508.7, "2013-04": 514.1, "2013-05": 524.8, "2013-06": 524.1, "2013-07": 527.1, "2013-08": 526.0, "2013-09": 508.2, "2013-10": 507.1, "2013-11": 510.0, "2013-12": 509.0, "2014-01": 516.1, "2014-02": 516.7, "2014-03": 515.8, "2014-04": 516.8, "2014-05": 517.8, "2014-06": 518.5, "2014-07": 520.7, "2014-08": 519.7, "2014-09": 517.6, "2014-10": 516.9, "2014-11": 521.2, "2014-12": 513.2, "2015-01": 511.6, "2015-02": 516.5, "2015-03": 513.7, "2015-04": 512.0, "2015-05": 513.9, "2015-06": 516.0, "2015-07": 512.3, "2015-08": 515.4, "2015-09": 519.0, "2015-10": 520.2, "2015-11": 522.5, "2015-12": 522.2, "2016-01": 522.4, "2016-02": 524.6, "2016-03": 530.1, "2016-04": 528.7, "2016-05": 530.6, "2016-06": 539.8, "2016-07": 536.8, "2016-08": 536.3, "2016-09": 535.5, "2016-10": 539.6, "2016-11": 538.3, "2016-12": 544.3, "2017-01": 549.8, "2017-02": 550.9, "2017-03": 553.6, "2017-04": 551.6, "2017-05": 553.9, "2017-06": 551.0, "2017-07": 552.0, "2017-08": 551.6, "2017-09": 557.7, "2017-10": 559.5, "2017-11": 564.7, "2017-12": 565.6, "2018-01": 571.2, "2018-02": 568.9, "2018-03": 568.1, "2018-04": 572.4, "2018-05": 576.3, "2018-06": 575.7, "2018-07": 577.8, "2018-08": 585.4, "2018-09": 587.7, "2018-10": 591.0, "2018-11": 587.1, "2018-12": 581.2, "2019-01": 582.4, "2019-02": 586.1, "2019-03": 585.8, "2019-04": 587.8, "2019-05": 590.7, "2019-06": 593.3, "2019-07": 596.9, "2019-08": 597.2, "2019-09": 603.1, "2019-10": 602.3, "2019-11": 603.8, "2019-12": 604.2, "2020-01": 607.5, "2020-02": 602.6, "2020-03": 594.1, "2020-04": 585.7, "2020-05": 580.0, "2020-06": 588.4, "2020-07": 591.8, "2020-08": 588.8, "2020-09": 586.6, "2020-10": 594.6, "2020-11": 596.2, "2020-12": 600.9, "2021-01": 604.6, "2021-02": 609.0, "2021-03": 607.6, "2021-04": 602.9, "2021-05": 603.4, "2021-06": 607.0, "2021-07": 612.0, "2021-08": 611.8, "2021-09": 615.2, "2021-10": 625.1, "2021-11": 626.0, "2021-12": 622.0, "2022-01": 638.5, "2022-02": 644.4, "2022-03": 664.3, "2022-04": 663.7, "2022-05": 669.5, "2022-06": 692.6, "2022-07": 689.8, "2022-08": 682.0, "2022-09": 686.1, "2022-10": 700.4, "2022-11": 690.3, "2022-12": 686.1, "2023-01": 691.7, "2023-02": 691.8, "2023-03": 693.5, "2023-04": 686.3, "2023-05": 679.1, "2023-06": 684.3, "2023-07": 702.5, "2023-08": 714.0, "2023-09": 730.2, "2023-10": 721.6, "2023-11": 719.4, "2023-12": 718.1, "2024-01": 721.4, "2024-02": 720.4, "2024-03": 719.3, "2024-04": 716.0, "2024-05": 712.3, "2024-06": 715.9, "2024-07": 716.9, "2024-08": 711.7, "2024-09": 711.8, "2024-10": 716.0, "2024-11": 718.5, "2024-12": 718.2, "2025-01": 726.7, "2025-02": 723.3, "2025-03": 708.0, "2025-04": 704.4, "2025-05": 704.1, "2025-06": 710.5, "2025-07": 710.5, "2025-08": 704.7, "2025-09": 702.6, "2025-10": 700.1, "2025-11": 707.1, "2025-12": 707.5, "2026-01": 717.1, "2026-02": 716.9, "2026-03": 756.8, "2026-04": 755.5, "2026-05": 769.7, "2026-06": 756.7, "2026-07": 803.3, "2026-08": 818.7, "2026-09": 852.4, "2026-10": 852.9, "2026-11": 842.3}, "skog": {"2010-Q1": 100.0, "2010-Q2": 101.06, "2010-Q3": 102.34, "2010-Q4": 103.08, "2011-Q1": 105.27, "2011-Q2": 105.12, "2011-Q3": 106.4, "2011-Q4": 108.02, "2012-Q1": 107.85, "2012-Q2": 108.22, "2012-Q3": 111.73, "2012-Q4": 111.12, "2017-Q1": 126.9, "2017-Q2": 127.24, "2017-Q3": 127.28, "2017-Q4": 129.86, "2018-Q1": 130.4, "2018-Q2": 131.54, "2018-Q3": 133.19, "2018-Q4": 134.39, "2019-Q1": 134.88, "2019-Q2": 136.93, "2019-Q3": 136.01, "2019-Q4": 136.94, "2020-Q1": 138.17, "2020-Q2": 133.99, "2020-Q3": 138.02, "2020-Q4": 140.85, "2021-Q1": 141.73, "2021-Q2": 141.96, "2021-Q3": 145.58, "2021-Q4": 149.16, "2022-Q1": 153.1, "2022-Q2": 158.31, "2022-Q3": 158.45, "2022-Q4": 158.95, "2023-Q1": 159.15, "2023-Q2": 161.11, "2023-Q3": 168.51, "2023-Q4": 172.1, "2024-Q1": 173.62, "2024-Q2": 172.58, "2024-Q3": 173.87, "2024-Q4": 179.23, "2025-Q1": 182.84, "2025-Q2": 181.07, "2025-Q3": 181.87, "2025-Q4": 183.42, "2026-Q1": 194.51, "2026-Q2": 190.67, "2026-Q3": 199.51, "2013-Q1": 112.18, "2013-Q2": 111.47, "2013-Q3": 114.58, "2015-Q1": 120.13, "2015-Q2": 121.16, "2015-Q3": 121.97, "2015-Q4": 121.71}};
-
-const MAANEDER = ["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"];
-const INDEKSER = {
-  anl: {
-    navn: "kostnadsindeksen for anleggsmaskiner",
-    kort: "Anleggsmaskiner",
-    kilde: "Anleggsdrift, NTNU",
-    perioder: 12,
-    delEtikett: "måned",
-    desimaler: 1,
-    serie: DATA.anl,
-    metode: "Anleggsmaskinindeksen beregnes av NTNU den 15. hver måned, med januar 1978 = 100. Prototypen har tall fra januar 2005.",
-    tittel: "Kostnadsindeks for anleggsmaskiner",
-    maskiner: "anleggsmaskiner",
-    historie: "Den lages av NTNU, har vært brukt i bransjen siden 1978 og publiseres av Maskinentreprenørenes Forbund (MEF).",
-    delNavn: (d) => MAANEDER[d - 1],
-    periodeNavn: (aar, d) => `${MAANEDER[d - 1]} ${aar}`,
-    nokkel: (aar, d) => `${aar}-${String(d).padStart(2, "0")}`
-  },
-  skog: {
-    navn: "kostnadsindeksen for skogsmaskiner",
-    kort: "Skogsmaskiner",
-    kilde: "Institutt for bygg- og miljøteknikk, NTNU",
-    perioder: 4,
-    delEtikett: "kvartal",
-    desimaler: 2,
-    serie: DATA.skog,
-    metode: "Skogsmaskinindeksen beregnes av NTNU per kvartal, med 1. kvartal 2010 = 100.",
-    tittel: "Kostnadsindeks for skogsmaskiner",
-    maskiner: "skogsmaskiner",
-    historie: "Den lages av NTNU og publiseres av Maskinentreprenørenes Forbund (MEF).",
-    delNavn: (d) => `${d}. kvartal`,
-    periodeNavn: (aar, d) => `${d}. kvartal ${aar}`,
-    nokkel: (aar, d) => `${aar}-Q${d}`
-  }
-};
+<script type="module">
+import { KONTINGENTTABELLER } from "./data/kontingenttabeller.js";
+import { beregnKontingent, dagensDato, lavereEnnTabellen, lesLonn, tilOgMed, velgVisning } from "./src/kontingent.js";
+import { aarsavgiftSats, dato, kr, millioner, oreSomKr, prosent, resultatSomTekst, spenn, tall } from "./src/format.js";
 
 const el = (id) => document.getElementById(id);
-const skjema = el("skjema");
-const belopInput = el("belop");
-const fraAar = el("fraAar"), fraDel = el("fraDel"), tilAar = el("tilAar"), tilDel = el("tilDel");
-const resultat = el("resultat");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-let indeks = "anl";
+const { tabell, halvaar, utdatert } = velgVisning(KONTINGENTTABELLER, dagensDato());
+const felt = el("lonn");
 let sisteResultat = null;
 
-const krFormat = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const prosentFormat = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
-const indeksFormat = (verdi) => new Intl.NumberFormat("nb-NO", {
-  minimumFractionDigits: INDEKSER[indeks].desimaler, maximumFractionDigits: INDEKSER[indeks].desimaler
-}).format(verdi);
+// ---------------------------------------------------------------------------
+// Faste tekster fra tabellen
 
-function parseNokkel(n) {
-  const [a, d] = n.split("-");
-  return { aar: Number(a), del: Number(d.replace("Q", "")) };
-}
-function nokler() { return Object.keys(INDEKSER[indeks].serie).sort(); }
-function siste() { const k = nokler(); return parseNokkel(k[k.length - 1]); }
-function aarMedData() { return [...new Set(nokler().map((n) => parseNokkel(n).aar))].sort((a, b) => b - a); }
-function harData(aar, d) { return INDEKSER[indeks].nokkel(aar, d) in INDEKSER[indeks].serie; }
-
-function fyllAar(select, valgt) {
-  select.innerHTML = aarMedData().map((a) => `<option value="${a}"${a === valgt ? " selected" : ""}>${a}</option>`).join("");
-}
-function fyllDel(select, aar, valgt) {
-  const ix = INDEKSER[indeks];
-  let opts = "";
-  for (let d = 1; d <= ix.perioder; d++) {
-    const finnes = harData(aar, d);
-    opts += `<option value="${d}"${finnes ? "" : " disabled"}${d === valgt && finnes ? " selected" : ""}>${ix.delNavn(d)}</option>`;
+function fyllTekster() {
+  el("gyldigFra").textContent = dato(tabell.gyldigFra);
+  el("gyldigTil").textContent = dato(tabell.gyldigTil);
+  if (utdatert) {
+    el("gjelderVerb").textContent = "gjaldt";
+    el("merknad").textContent = `Satsene gjaldt til ${dato(tabell.gyldigTil)}. Nye satser er ikke lagt inn ennå.`;
+    el("merknad").hidden = false;
   }
-  select.innerHTML = opts;
-  if (!harData(aar, valgt)) {
-    // velg siste tilgjengelige periode i året
-    for (let d = ix.perioder; d >= 1; d--) { if (harData(aar, d)) { select.value = String(d); break; } }
+  el("lonnsaar").textContent = tabell.lonnsaar;
+  el("antallGrupper").textContent = tabell.grupper.length;
+  el("stegSats").textContent = aarsavgiftSats();
+  el("stegMin").textContent = tall(tabell.aarsavgiftMin);
+  el("stegMaks").textContent = kr(tabell.aarsavgiftMaks);
+  el("rMvaEtikett").textContent = `Mva på serviceavgiften (${prosent(tabell.mvaProsent)})`;
+  el("rHalvaarEtikett").textContent = `${halvaar.navn} (${halvaar.dager} dager)`;
+
+  const avvik = lavereEnnTabellen(tabell);
+  if (avvik) {
+    el("avvik").textContent = `For lønn mellom ${millioner(avvik.fra)} og ${millioner(avvik.til)} mill. kr kan beløpet være litt lavere enn summen i kontingentbrevets tabell, fordi årsavgiften regnes av faktisk lønn.`;
+  } else {
+    el("avvik").hidden = true;
   }
+
+  el("tabellInfo").textContent = `Tabellen gjelder fra ${dato(tabell.gyldigFra)}. Kilde: ${tabell.kilde}.`;
+  el("tabellRader").innerHTML = tabell.grupper.map((g, i) => {
+    const til = tilOgMed(tabell, i);
+    const lonn = til === null
+      ? `<span class="nowrap">fra ${tall(g.fra)}</span>`
+      : `<span class="nowrap">${tall(g.fra)}–</span><span class="nowrap">${tall(til)}</span>`;
+    return `<tr data-gruppe="${g.gruppe}"><td>${g.gruppe}</td><td>${lonn}</td><td>${tall(g.serviceavgift)}</td></tr>`;
+  }).join("");
+
+  el("bunnKilde").textContent = tabell.kilde;
 }
 
-function settStandard() {
-  const s = siste();
-  fyllAar(fraAar, s.aar - 1); fyllDel(fraDel, s.aar - 1, s.del);
-  fyllAar(tilAar, s.aar); fyllDel(tilDel, s.aar, s.del);
-  const ix = INDEKSER[indeks];
-  fraDel.setAttribute("aria-label", `Fra ${ix.delEtikett}`);
-  tilDel.setAttribute("aria-label", `Til ${ix.delEtikett}`);
-  el("periodeHint").textContent = `Siste tall er for ${ix.periodeNavn(s.aar, s.del)}. Senere perioder kan velges når NTNU har publisert tallene.`;
-  el("metodeIndeks").textContent = ix.metode;
+// ---------------------------------------------------------------------------
+// Feltet: tusenskille mens man skriver, uten at markøren hopper
+
+const signifikant = (s) => s.replace(/[^\d,]/g, "");
+
+function formaterFelt(tekst) {
+  const renset = tekst.replace(/[\s.]/g, "");
+  const treff = /^(\d*)(,\d*)?$/.exec(renset);
+  if (!treff) return tekst; // ugyldig: la teksten stå slik den er skrevet
+  const heltall = treff[1].replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return heltall + (treff[2] ?? "");
 }
 
-function lesBelop() {
-  const raa = belopInput.value.replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
-  if (raa === "") return { tom: true };
-  if (!/^\d+(\.\d+)?$/.test(raa)) return { feil: true };
-  return { verdi: Number(raa) };
+let forrigeVerdi = "";
+function vedInput(e) {
+  let verdi = felt.value;
+  let pos = felt.selectionStart ?? verdi.length;
+  const bareMellomromSlettet = signifikant(verdi) === signifikant(forrigeVerdi) && verdi.length < forrigeVerdi.length;
+  if (bareMellomromSlettet && e.inputType === "deleteContentBackward" && pos > 0) {
+    verdi = verdi.slice(0, pos - 1) + verdi.slice(pos);
+    pos -= 1;
+  } else if (bareMellomromSlettet && e.inputType === "deleteContentForward") {
+    verdi = verdi.slice(0, pos) + verdi.slice(pos + 1);
+  }
+  const foran = signifikant(verdi.slice(0, pos)).length;
+  const ny = formaterFelt(verdi);
+  if (ny !== felt.value) {
+    felt.value = ny;
+    let i = 0;
+    for (let n = 0; i < ny.length && n < foran; i++) if (/[\d,]/.test(ny[i])) n++;
+    if (document.activeElement === felt) felt.setSelectionRange(i, i);
+  }
+  forrigeVerdi = felt.value;
+  oppdater();
 }
 
-function beregn() {
-  const ix = INDEKSER[indeks];
-  const b = lesBelop();
-  const fra = { aar: Number(fraAar.value), del: Number(fraDel.value) };
-  const til = { aar: Number(tilAar.value), del: Number(tilDel.value) };
-  const iFra = ix.serie[ix.nokkel(fra.aar, fra.del)];
-  const iTil = ix.serie[ix.nokkel(til.aar, til.del)];
+// ---------------------------------------------------------------------------
+// Resultat
 
-  el("belopFeil").textContent = b.feil ? "Skriv beløpet som et tall, for eksempel 825 eller 1 250,50." : "";
+let kunngjoringTimer;
+function kunngjor(tekst) {
+  clearTimeout(kunngjoringTimer);
+  kunngjoringTimer = setTimeout(() => { el("kunngjoring").textContent = tekst; }, 700);
+}
 
-  if (b.tom || b.feil) {
+function merkGruppe(nr) {
+  document.querySelectorAll("#tabellRader tr").forEach((rad) => {
+    const valgt = Number(rad.dataset.gruppe) === nr;
+    rad.classList.toggle("valgt", valgt);
+    if (valgt) rad.setAttribute("aria-current", "true"); else rad.removeAttribute("aria-current");
+  });
+}
+
+function oppdater() {
+  const tom = felt.value.trim() === "";
+  const lonn = lesLonn(felt.value);
+  const ugyldig = !tom && lonn === null;
+  el("lonnFeil").textContent = ugyldig ? "Skriv lønnen som et tall, for eksempel 4 500 000." : "";
+  felt.setAttribute("aria-invalid", String(ugyldig));
+
+  if (lonn === null) {
     sisteResultat = null;
+    el("tom").hidden = false;
+    el("innhold").hidden = true;
+    merkGruppe(null);
     lagUtskrift();
-    resultat.innerHTML = `<p class="tom">Skriv inn et beløp for å se hva det tilsvarer etter indeksregulering.</p>`;
-    tegnGraf(fra, til);
+    kunngjor("");
     return;
   }
 
-  const ny = b.verdi * iTil / iFra;
-  const endring = (iTil / iFra - 1) * 100;
-  const fraNavn = ix.periodeNavn(fra.aar, fra.del), tilNavn = ix.periodeNavn(til.aar, til.del);
-  sisteResultat = { belop: b.verdi, ny, endring, iFra, iTil, fraNavn, tilNavn };
-
-  resultat.innerHTML = `
-    <p class="fra">${krFormat.format(b.verdi)} kr i ${fraNavn} tilsvarer</p>
-    <p class="verdi">${krFormat.format(ny)} kr</p>
-    <p class="til">i ${tilNavn}</p>
-    <dl class="tall">
-      <dt>Endring</dt><dd>${prosentFormat.format(endring)} %</dd>
-      <dt>Indekstall ${fraNavn}</dt><dd>${indeksFormat(iFra)}</dd>
-      <dt>Indekstall ${tilNavn}</dt><dd>${indeksFormat(iTil)}</dd>
-      <dt>Indeks</dt><dd>${ix.kort}</dd>
-    </dl>
-    <div class="handlinger">
-      <button type="button" class="handling" id="kopier">Kopier resultat</button>
-      <button type="button" class="handling sekundaer" id="skrivUt">Skriv ut</button>
-    </div>`;
+  const r = beregnKontingent(tabell, lonn, halvaar);
+  sisteResultat = r;
+  el("rFra").textContent = `Lønn på ${kr(r.lonn)} gir`;
+  el("rSum").textContent = kr(r.sumPerAar);
+  el("rGruppe").textContent = `${r.gruppe} av ${r.antallGrupper} (${spenn(r.gruppeFra, r.gruppeTil)})`;
+  el("rAarsavgift").textContent = kr(r.aarsavgift);
+  el("rService").textContent = kr(r.serviceavgift);
+  el("rMva").textContent = oreSomKr(r.mvaOre);
+  el("rHalvaar").textContent = `${kr(r.halvaar.sumUtenMva)} uten mva`;
+  el("tom").hidden = true;
+  el("innhold").hidden = false;
+  merkGruppe(r.gruppe);
   lagUtskrift();
-  el("kopier").addEventListener("click", () => { spor("Kopier resultat"); kopier(); });
-  el("skrivUt").addEventListener("click", () => { spor("Skriv ut"); window.print(); });
-  tegnGraf(fra, til);
+  kunngjor(`Lønn på ${kr(r.lonn)} gir ${kr(r.sumPerAar)} per år, uten mva. Gruppe ${r.gruppe} av ${r.antallGrupper}.`);
 }
 
-function resultatTekst() {
-  const r = sisteResultat, ix = INDEKSER[indeks];
-  const dato = new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" });
-  return `Indeksregulering etter ${ix.navn} (${ix.kilde}), publisert av MEF:\n` +
-    `${krFormat.format(r.belop)} kr i ${r.fraNavn} (indeks ${indeksFormat(r.iFra)}) tilsvarer ` +
-    `${krFormat.format(r.ny)} kr i ${r.tilNavn} (indeks ${indeksFormat(r.iTil)}).\n` +
-    `Endring: ${prosentFormat.format(r.endring)} %. Beregnet ${dato}.`;
-}
-
+// ---------------------------------------------------------------------------
+// Utskrift
 
 function lagUtskrift() {
   const ut = el("utskrift");
   if (!sisteResultat) { ut.innerHTML = ""; return; }
-  const r = sisteResultat, ix = INDEKSER[indeks];
-  const dato = new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" });
-  const retning = r.endring >= 0 ? "økt" : "gått ned";
+  const r = sisteResultat, h = r.halvaar, mva = esc(prosent(tabell.mvaProsent));
+  const skrevetUt = new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" });
+  const avvik = el("avvik").hidden ? "" : `<p>${esc(el("avvik").textContent)}</p>`;
   ut.innerHTML = `
     <div class="ut">
-      <h1>Prisjustering etter kostnadsindeks</h1>
-      <p class="intro">Prisen er justert etter ${ix.navn}. Her forklarer vi hva indeksen er, og hvordan den nye prisen er regnet ut.</p>
+      <h1>Kontingent for MEF-medlemskap</h1>
+      <p class="intro">Veiledende beregning for en bedrift med lønn på ${kr(r.lonn)} i ${esc(tabell.lonnsaar)}, etter satsene som gjelder fra ${dato(tabell.gyldigFra)} til ${dato(tabell.gyldigTil)}.</p>
       <table>
-        <tr><th>Opprinnelig pris (${r.fraNavn})</th><td>${krFormat.format(r.belop)} kr</td></tr>
-        <tr class="hoved"><th>Justert pris (${r.tilNavn})</th><td>${krFormat.format(r.ny)} kr</td></tr>
-        <tr><th>Endring i perioden</th><td>${prosentFormat.format(r.endring)} %</td></tr>
+        <tr><th>Lønn i ${esc(tabell.lonnsaar)}</th><td>${kr(r.lonn)}</td></tr>
+        <tr><th>Gruppe</th><td>${r.gruppe} av ${r.antallGrupper} (${spenn(r.gruppeFra, r.gruppeTil)})</td></tr>
+        <tr><th>Årsavgift til MEF</th><td>${kr(r.aarsavgift)}</td></tr>
+        <tr><th>Serviceavgift til MEF Service AS</th><td>${kr(r.serviceavgift)}</td></tr>
+        <tr><th>Mva på serviceavgiften (${mva})</th><td>${oreSomKr(r.mvaOre)}</td></tr>
+        <tr class="hoved"><th>Kontingent per år, uten mva</th><td>${kr(r.sumPerAar)}</td></tr>
       </table>
-      <h2>Hva er kostnadsindeksen?</h2>
-      <p>${ix.tittel} viser hvordan kostnadene ved å eie og drive ${ix.maskiner} endrer seg over tid. ${ix.historie} Indeksen omfatter avskrivning, renter, reparasjon, vedlikehold og drift, inkludert førerlønn og drivstoff. Materialer er ikke med.</p>
-      <h2>Hvorfor endres prisen?</h2>
-      <p>Når lønn, drivstoff, renter og vedlikehold blir dyrere, koster det mer å gjøre den samme jobben. Indeksreguleringen gjør at prisen følger kostnadene, ikke at den øker mer enn kostnadene har gjort. Det gjelder begge veier: går kostnadene ned, går også den regulerte prisen ned. Fra ${r.fraNavn} til ${r.tilNavn} har kostnadene ${retning} med ${prosentFormat.format(Math.abs(r.endring)).replace(/^[+\u2212-]/, "")} %.</p>
-      <h2>Hva med dieselprisen?</h2>
-      <p>Drivstoff er med i indeksen, men er bare én av flere kostnader. Når dieselprisen stiger mye, stiger derfor indeksen mindre enn dieselprisen.</p>
-      <h2>Slik er prisen regnet ut</h2>
-      <p><span class="regnestykke">${krFormat.format(r.belop)} kr × ${indeksFormat(r.iTil)} ÷ ${indeksFormat(r.iFra)} = ${krFormat.format(r.ny)} kr</span></p>
-      <p>Opprinnelig pris ganges med indekstallet for ${r.tilNavn} (${indeksFormat(r.iTil)}) og deles på indekstallet for ${r.fraNavn} (${indeksFormat(r.iFra)}).</p>
-      <p class="kilde">Kilde: ${ix.tittel}, ${ix.kilde}. Beregningen kan kontrolleres på indekskalkulator.mef.no. Skrevet ut ${dato}.</p>
+      <h2>${esc(h.navn)} (${h.dager} dager)</h2>
+      <table>
+        <tr><th>Årsavgift til MEF</th><td>${kr(h.aarsavgift)}</td></tr>
+        <tr><th>Serviceavgift til MEF Service AS</th><td>${kr(h.serviceavgift)}</td></tr>
+        <tr><th>Mva på serviceavgiften (${mva})</th><td>${oreSomKr(h.mvaOre)}</td></tr>
+        <tr><th>Faktura for serviceavgiften, med mva</th><td>${kr(h.fakturaService)}</td></tr>
+        <tr class="hoved"><th>Sum for halvåret, uten mva</th><td>${kr(h.sumUtenMva)}</td></tr>
+      </table>
+      <p>Lokalkontingent til avdelingen kommer i tillegg.</p>
+      <h2>Slik regner kalkulatoren</h2>
+      <ol>${[...document.querySelectorAll(".steg li")].map((li) => `<li>${esc(li.textContent)}</li>`).join("")}</ol>
+      ${avvik}
+      <p class="kilde">Kilde: ${esc(tabell.kilde)}. Beløpene er veiledende. Skrevet ut ${skrevetUt}.</p>
     </div>`;
 }
 
+// ---------------------------------------------------------------------------
+// Knapper og sporing (Vercel Web Analytics). Lønn og gruppe sendes aldri med.
+
 function spor(navn) {
-  try { window.va("event", { name: navn, data: { indeks: INDEKSER[indeks].kort } }); } catch (e) {}
+  try { window.va("event", { name: navn }); } catch (e) {}
 }
 
-async function kopier() {
+async function kopierTekst(tekst) {
+  try {
+    await navigator.clipboard.writeText(tekst);
+  } catch (e) {
+    // Reserve for nettlesere i apper som ikke gir tilgang til utklippstavlen
+    const omraade = document.createElement("textarea");
+    omraade.value = tekst;
+    omraade.setAttribute("readonly", "");
+    omraade.style.position = "fixed";
+    omraade.style.opacity = "0";
+    document.body.appendChild(omraade);
+    omraade.select();
+    const ok = document.execCommand("copy");
+    omraade.remove();
+    if (!ok) throw e;
+  }
+}
+
+el("kopier").addEventListener("click", async () => {
+  if (!sisteResultat) return;
+  spor("Kopier resultat");
   const knapp = el("kopier");
   try {
-    await navigator.clipboard.writeText(resultatTekst());
+    await kopierTekst(resultatSomTekst(tabell, sisteResultat));
     knapp.textContent = "Kopiert";
   } catch (e) {
     knapp.textContent = "Kunne ikke kopiere";
   }
-  setTimeout(() => { if (el("kopier")) el("kopier").textContent = "Kopier resultat"; }, 2500);
-}
-
-
-// Graf
-function tidspunkt(aar, d) { return aar + (d - 1) / INDEKSER[indeks].perioder; }
-function tegnGraf(fra, til) {
-  const ix = INDEKSER[indeks];
-  const svg = el("grafSvg");
-  const W = Math.round(Math.min(1000, Math.max(320, svg.clientWidth || 800)));
-  const H = W < 560 ? 220 : 280, ml = 44, mr = 12, mt = 14, mb = 30;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const punkter = nokler().map((n) => { const p = parseNokkel(n); return { t: tidspunkt(p.aar, p.del), v: ix.serie[n], aar: p.aar, del: p.del }; });
-  const tMin = punkter[0].t, tMax = punkter[punkter.length - 1].t;
-  const vals = punkter.map((p) => p.v);
-  const spenn = Math.max(...vals) - Math.min(...vals);
-  const raaSteg = spenn / 5, mag = Math.pow(10, Math.floor(Math.log10(raaSteg)));
-  const ySteg = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((st) => st >= raaSteg);
-  const vMin = Math.floor(Math.min(...vals) / ySteg) * ySteg, vMax = Math.ceil(Math.max(...vals) / ySteg) * ySteg;
-  const x = (t) => ml + (t - tMin) / (tMax - tMin) * (W - ml - mr);
-  const y = (v) => mt + (1 - (v - vMin) / (vMax - vMin)) * (H - mt - mb);
-
-  // del opp linjen der det mangler perioder
-  const steg = 1 / ix.perioder;
-  const segmenter = []; let cur = [];
-  punkter.forEach((p, i) => {
-    if (i > 0 && p.t - punkter[i - 1].t > steg * 1.5) { segmenter.push(cur); cur = []; }
-    cur.push(p);
-  });
-  segmenter.push(cur);
-  const sti = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
-
-  const t1 = Math.min(tidspunkt(fra.aar, fra.del), tidspunkt(til.aar, til.del));
-  const t2 = Math.max(tidspunkt(fra.aar, fra.del), tidspunkt(til.aar, til.del));
-
-  let s = "";
-  // rutenett og y-akse
-  for (let v = vMin; v <= vMax + 1e-9; v += ySteg) {
-    s += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="#E9E1D9" stroke-width="1"/>`;
-    s += `<text x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`;
-  }
-  // x-akse (år)
-  const aarSteg = Math.max(1, Math.ceil((tMax - tMin) / (W < 560 ? 5 : 8)));
-  const forsteAar = Math.ceil(tMin);
-  for (let a = forsteAar; a <= Math.floor(tMax); a++) {
-    if ((a - forsteAar) % aarSteg) continue;
-    s += `<text x="${x(a)}" y="${H - 10}" text-anchor="middle">${a}</text>`;
-  }
-  // valgt periode som bånd
-  s += `<rect x="${x(t1)}" y="${mt}" width="${Math.max(2, x(t2) - x(t1))}" height="${H - mt - mb}" fill="#D5E1E7"/>`;
-  // hele serien
-  segmenter.forEach((seg) => { s += `<path d="${sti(seg)}" fill="none" stroke="#80A6B6" stroke-width="2"/>`; });
-  // valgt del av serien
-  segmenter.forEach((seg) => {
-    const del = seg.filter((p) => p.t >= t1 - 1e-9 && p.t <= t2 + 1e-9);
-    if (del.length > 1) s += `<path d="${sti(del)}" fill="none" stroke="#00667D" stroke-width="3.5" stroke-linejoin="round"/>`;
-  });
-  // endepunkter
-  [ { t: tidspunkt(fra.aar, fra.del), v: ix.serie[ix.nokkel(fra.aar, fra.del)] },
-    { t: tidspunkt(til.aar, til.del), v: ix.serie[ix.nokkel(til.aar, til.del)] } ].forEach((p) => {
-    s += `<circle cx="${x(p.t)}" cy="${y(p.v)}" r="6" fill="#FFFFFF" stroke="#00667D" stroke-width="3"/>`;
-  });
-  svg.innerHTML = s;
-
-  const forste = parseNokkel(nokler()[0]);
-  el("grafTekst").textContent =
-    `${ix.kort} fra ${ix.periodeNavn(forste.aar, forste.del)} til ${ix.periodeNavn(siste().aar, siste().del)}. ` +
-    `Den valgte perioden er markert.` + (indeks === "skog" ? " Tallene for 4. kvartal 2013, 2014 og 2016 mangler i prototypen." : "");
-}
-
-// Hendelser
-document.querySelectorAll(".indeksknapp").forEach((knapp) => {
-  knapp.addEventListener("click", () => {
-    if (knapp.dataset.indeks === indeks) return;
-    indeks = knapp.dataset.indeks;
-    document.querySelectorAll(".indeksknapp").forEach((k) => k.setAttribute("aria-pressed", String(k === knapp)));
-    settStandard();
-    beregn();
-  });
+  setTimeout(() => { knapp.textContent = "Kopier resultat"; }, 2500);
 });
-fraAar.addEventListener("change", () => { fyllDel(fraDel, Number(fraAar.value), Number(fraDel.value)); beregn(); });
-tilAar.addEventListener("change", () => { fyllDel(tilDel, Number(tilAar.value), Number(tilDel.value)); beregn(); });
-[fraDel, tilDel].forEach((s) => s.addEventListener("change", beregn));
-belopInput.addEventListener("input", beregn);
-skjema.addEventListener("submit", (e) => { e.preventDefault(); beregn(); });
 
-let grafTimer;
-window.addEventListener("resize", () => { clearTimeout(grafTimer); grafTimer = setTimeout(beregn, 150); });
+el("skrivUt").addEventListener("click", () => { spor("Skriv ut"); window.print(); });
 
-settStandard();
-beregn();
+el("visTabell").addEventListener("click", () => {
+  const knapp = el("visTabell");
+  const aapne = knapp.getAttribute("aria-expanded") !== "true";
+  knapp.setAttribute("aria-expanded", String(aapne));
+  knapp.textContent = aapne ? "Skjul tabellen" : "Vis tabellen";
+  el("tabellboks").hidden = !aapne;
+  if (aapne) spor("Vis tabellen");
+});
+
+felt.addEventListener("input", vedInput);
+el("skjema").addEventListener("submit", (e) => {
+  // «Ferdig» på talltastaturet lukker tastaturet og viser resultatet
+  e.preventDefault();
+  felt.blur();
+  if (sisteResultat) el("resultat").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+
+fyllTekster();
+if (felt.value) { felt.value = formaterFelt(felt.value); forrigeVerdi = felt.value; }
+oppdater();
 </script>
 </body>
 </html>
