@@ -153,6 +153,42 @@
   .feil:empty { display: none; }
   .hjelp { font-size: 0.875rem; color: var(--dempet); margin: 0.75rem 0 0; max-width: 30rem; }
   .hjelp + .hjelp { margin-top: 0.5rem; }
+  .vis-hjelp {
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: bold;
+    color: var(--hoved);
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0.25rem 0 0;
+    min-height: 2.5rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .vis-hjelp::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-0.15rem) rotate(45deg);
+    transition: transform 0.15s;
+  }
+  .vis-hjelp[aria-expanded="true"]::after { transform: translateY(0.1rem) rotate(-135deg); }
+  .hjelpeliste {
+    font-size: 0.875rem;
+    color: var(--dempet);
+    max-width: 30rem;
+    margin: 0;
+    padding-left: 1.125rem;
+  }
+  .hjelpeliste li { margin: 0 0 0.375rem; }
+  .hjelpeliste li:last-child { margin-bottom: 0; }
 
   .resultat {
     background: var(--kort-bakgrunn);
@@ -347,8 +383,15 @@
         <span aria-hidden="true">kr</span>
       </div>
       <p class="feil" id="lonnFeil"></p>
-      <p class="hjelp" id="lonnHjelp">Grunnlaget for arbeidsgiveravgift, uten pensjonspremier. Skriv inn lønn, ikke omsetning.</p>
+      <p class="hjelp" id="lonnHjelp">Lønnsinnberettet beløp er grunnlaget for arbeidsgiveravgift, uten tilskudd og premier til pensjonsordning. Det er altså lønn, ikke omsetning.</p>
       <p class="hjelp" id="lonnHjelp2">Enkeltpersonforetak, ANS og andre uten lønnsinnberetning: skriv 0.</p>
+      <button type="button" class="vis-hjelp" id="visHjelp" aria-expanded="false" aria-controls="hjelpeliste">Hvor finner jeg tallet?</button>
+      <ul class="hjelpeliste" id="hjelpeliste" hidden>
+        <li>I <a href="https://www.skatteetaten.no/bedrift-og-organisasjon/arbeidsgiver/a-meldingen/hjelp/avstemming/" target="_blank" rel="noopener noreferrer">avstemmingsinformasjonen<span class="sr-only"> (åpnes i ny fane)</span></a> for a-meldingen hos Skatteetaten. Bruk summen for hele <span id="hjelpLonnsaar"></span> av grunnlaget for arbeidsgiveravgift av lønn og godtgjørelse, ikke grunnlaget for pensjon.</li>
+        <li>I lønnssystemet, eller hos regnskapsføreren.</li>
+        <li>Tallet gjelder bare dette selskapet, ikke hele konsernet.</li>
+        <li>Har du ikke tallet nå? Et anslag holder for å se omtrent hva medlemskapet koster.</li>
+      </ul>
     </form>
 
     <section class="resultat" id="resultat" aria-labelledby="resultatTittel">
@@ -429,6 +472,7 @@ function fyllTekster() {
     el("merknad").hidden = false;
   }
   el("lonnsaar").textContent = tabell.lonnsaar;
+  el("hjelpLonnsaar").textContent = tabell.lonnsaar;
   el("antallGrupper").textContent = tabell.grupper.length;
   el("stegSats").textContent = aarsavgiftSats();
   el("stegMin").textContent = tall(tabell.aarsavgiftMin);
@@ -554,6 +598,7 @@ function lagUtskrift() {
     <div class="ut">
       <h1>Kontingent for MEF-medlemskap</h1>
       <p class="intro">Veiledende beregning for en bedrift med lønn på ${kr(r.lonn)} i ${esc(tabell.lonnsaar)}, etter satsene som gjelder fra ${dato(tabell.gyldigFra)} til ${dato(tabell.gyldigTil)}.</p>
+      <p>${esc(el("lonnHjelp").textContent)}</p>
       <table>
         <tr><th>Lønn i ${esc(tabell.lonnsaar)}</th><td>${kr(r.lonn)}</td></tr>
         <tr><th>Gruppe</th><td>${r.gruppe} av ${r.antallGrupper} (${spenn(r.gruppeFra, r.gruppeTil)})</td></tr>
@@ -625,6 +670,14 @@ el("visTabell").addEventListener("click", () => {
   knapp.textContent = aapne ? "Skjul tabellen" : "Vis tabellen";
   el("tabellboks").hidden = !aapne;
   if (aapne) spor("Vis tabellen");
+});
+
+el("visHjelp").addEventListener("click", () => {
+  const knapp = el("visHjelp");
+  const aapne = knapp.getAttribute("aria-expanded") !== "true";
+  knapp.setAttribute("aria-expanded", String(aapne));
+  el("hjelpeliste").hidden = !aapne;
+  if (aapne) spor("Hvor finner jeg tallet?");
 });
 
 felt.addEventListener("input", vedInput);

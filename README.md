@@ -80,4 +80,4 @@ Siden publiseres på Vercel som statiske filer. `package.json` har ikke noe bygg
 
 Siden skal ikke indekseres av søkemotorer. Det er sikret både med `<meta name="robots" content="noindex, nofollow">` og med `X-Robots-Tag` i `vercel.json`.
 
-Vercel Web Analytics teller sidevisninger og klikk på «Kopier resultat», «Skriv ut» og «Vis tabellen». Lønn og gruppe sendes ikke med.
+Vercel Web Analytics teller sidevisninger og klikk på «Kopier resultat», «Skriv ut», «Vis tabellen» og «Hvor finner jeg tallet?». «Vis tabellen» og «Hvor finner jeg tallet?» telles når de åpnes. Lønn og gruppe sendes ikke med.
