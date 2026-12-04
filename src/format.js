@@ -37,6 +37,12 @@ export const spenn = (fra, til) => (til === null ? `fra ${kr(fra)}` : `${tall(fr
 /** Gjør teksten trygg for SMS og e-post: vanlige mellomrom og bindestrek. */
 export const renTekst = (s) => s.replace(/[   ]/g, " ").replace(/[–—]/g, "-");
 
+/** Står under resultatet, i utskriften og i teksten fra «Kopier resultat». */
+export const VEILEDENDE_TEKST = "Beregningen er veiledende. Det er fakturaene fra MEF og MEF Service AS som gjelder.";
+
+/** Står i utskriften og til slutt i teksten fra «Kopier resultat». */
+export const ADRESSE_TEKST = "Beregningen kan gjøres på kontingentkalkulator.mef.no.";
+
 /** Resultatet som ren tekst til «Kopier resultat». */
 export function resultatSomTekst(tabell, r) {
   const linjer = [
@@ -47,7 +53,9 @@ export function resultatSomTekst(tabell, r) {
     `Sum per år uten mva: ${kr(r.sumPerAar)}`,
     `${r.halvaar.navn} (${r.halvaar.dager} dager): ${kr(r.halvaar.sumUtenMva)} uten mva`,
     "Lokalkontingent til avdelingen kommer i tillegg.",
-    `Veiledende beløp. Kilde: ${tabell.kilde}.`,
+    VEILEDENDE_TEKST,
+    `Kilde: ${tabell.kilde}.`,
+    ADRESSE_TEKST,
   ];
   return renTekst(linjer.join("\n"));
 }
