@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { KONTINGENTTABELLER } from "../data/kontingenttabeller.js";
 import {
@@ -16,7 +17,7 @@ import {
   mvaIOre,
   velgVisning,
 } from "../src/kontingent.js";
-import { dato, millioner, oreSomKr, renTekst, resultatSomTekst, spenn } from "../src/format.js";
+import { ADRESSE_TEKST, VEILEDENDE_TEKST, dato, millioner, oreSomKr, renTekst, resultatSomTekst, spenn } from "../src/format.js";
 
 const TABELL = KONTINGENTTABELLER[0];
 const HALVAAR_1_2027 = TABELL.halvaar[1];
@@ -257,9 +258,35 @@ describe("tekster", () => {
         "Sum per år uten mva: 80 900 kr",
         "1. halvår 2027 (181 dager): 40 117 kr uten mva",
         "Lokalkontingent til avdelingen kommer i tillegg.",
-        "Veiledende beløp. Kilde: Kontingentbrev 27.11.2026.",
+        "Beregningen er veiledende. Det er fakturaene fra MEF og MEF Service AS som gjelder.",
+        "Kilde: Kontingentbrev 27.11.2026.",
+        "Beregningen kan gjøres på kontingentkalkulator.mef.no.",
       ].join("\n"),
     );
     assert.doesNotMatch(tekst, /[  –]/);
+  });
+});
+
+describe("siden", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+  it("har canonical til kontingentkalkulator.mef.no og nevner ikke vercel.app", () => {
+    assert.match(html, /<link rel="canonical" href="https:\/\/kontingentkalkulator\.mef\.no\/">/);
+    assert.doesNotMatch(html, /vercel\.app/);
+  });
+
+  it("er fortsatt merket «Prototype» og skal ikke indekseres", () => {
+    assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+    assert.match(html, /<span class="merke">Prototype<\/span>/);
+  });
+
+  it("sier under resultatet at beregningen er veiledende, med samme setning som «Kopier resultat»", () => {
+    assert.ok(html.includes(`<p>${VEILEDENDE_TEKST}</p>`));
+  });
+
+  it("utskriften bruker de samme setningene som «Kopier resultat»", () => {
+    assert.ok(html.includes("${esc(VEILEDENDE_TEKST)} ${esc(ADRESSE_TEKST)}"));
+    assert.doesNotMatch(html, /Beløpene er veiledende/);
+    assert.match(ADRESSE_TEKST, /kontingentkalkulator\.mef\.no/);
   });
 });

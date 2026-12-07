@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Kontingentkalkulator – MEF (prototype)</title>
 <meta name="description" content="Se hva MEF-medlemskapet koster for din bedrift. Prototype med veiledende beløp.">
+<link rel="canonical" href="https://kontingentkalkulator.mef.no/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nb_NO">
 <meta property="og:site_name" content="Maskinentreprenørenes Forbund">
@@ -222,7 +223,9 @@
   }
   .tall dt { color: var(--kort-dempet); }
   .tall dd { margin: 0 0 0 auto; font-weight: bold; text-align: right; }
-  .lokal { font-size: 0.875rem; margin: 0 0 1.25rem; }
+  .notater { font-size: 0.875rem; margin: 0 0 1.25rem; }
+  .notater p { margin: 0 0 0.375rem; }
+  .notater p:last-child { margin-bottom: 0; }
   .handlinger { margin-top: auto; display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .handling {
     font: inherit;
@@ -408,7 +411,10 @@
           <div class="rad"><dt id="rMvaEtikett"></dt><dd id="rMva"></dd></div>
           <div class="rad"><dt id="rHalvaarEtikett"></dt><dd id="rHalvaar"></dd></div>
         </dl>
-        <p class="lokal">Lokalkontingent til avdelingen kommer i tillegg.</p>
+        <div class="notater">
+          <p>Lokalkontingent til avdelingen kommer i tillegg.</p>
+          <p>Beregningen er veiledende. Det er fakturaene fra MEF og MEF Service AS som gjelder.</p>
+        </div>
         <div class="handlinger">
           <button type="button" class="handling" id="kopier">Kopier resultat</button>
           <button type="button" class="handling sekundaer" id="skrivUt">Skriv ut</button>
@@ -451,7 +457,7 @@
 <script type="module">
 import { KONTINGENTTABELLER } from "./data/kontingenttabeller.js";
 import { beregnKontingent, dagensDato, lavereEnnTabellen, lesLonn, tilOgMed, velgVisning } from "./src/kontingent.js";
-import { aarsavgiftSats, dato, kr, millioner, oreSomKr, prosent, resultatSomTekst, spenn, tall } from "./src/format.js";
+import { ADRESSE_TEKST, VEILEDENDE_TEKST, aarsavgiftSats, dato, kr, millioner, oreSomKr, prosent, resultatSomTekst, spenn, tall } from "./src/format.js";
 
 const el = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -619,7 +625,7 @@ function lagUtskrift() {
       <h2>Slik regner kalkulatoren</h2>
       <ol>${[...document.querySelectorAll(".steg li")].map((li) => `<li>${esc(li.textContent)}</li>`).join("")}</ol>
       ${avvik}
-      <p class="kilde">Kilde: ${esc(tabell.kilde)}. Beløpene er veiledende. Skrevet ut ${skrevetUt}.</p>
+      <p class="kilde">Kilde: ${esc(tabell.kilde)}. ${esc(VEILEDENDE_TEKST)} ${esc(ADRESSE_TEKST)} Skrevet ut ${skrevetUt}.</p>
     </div>`;
 }
 

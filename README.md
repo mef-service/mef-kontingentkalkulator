@@ -76,7 +76,7 @@ Fakturaen sendes i forkant, så kalkulatoren viser halvåret som inneholder dato
 
 ## Publisering
 
-Siden publiseres på Vercel som statiske filer. `package.json` har ikke noe byggeskript, så Vercel serverer filene direkte.
+Siden publiseres på Vercel som statiske filer på https://kontingentkalkulator.mef.no. `package.json` har ikke noe byggeskript, så Vercel serverer filene direkte.
 
 Siden skal ikke indekseres av søkemotorer. Det er sikret både med `<meta name="robots" content="noindex, nofollow">` og med `X-Robots-Tag` i `vercel.json`.
 
