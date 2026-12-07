@@ -4,14 +4,18 @@
 // tabell ut fra dagens dato, så ingen annen kode må endres. Kjør `npm test`
 // etterpå: testene sjekker at datoer, halvår og grupper henger sammen.
 //
+// Hent grupper og serviceavgift fra kontingentproduktene i Dynamics, og
+// laveste og høyeste årsavgift fra vedtektene. Kontingentbrevets tabell er et
+// bilde, og årsavgiften i den er bare et anslag. Bruk den som kontroll.
+//
 // Feltene:
 //   gyldigFra, gyldigTil   Første og siste dag tabellen gjelder (ÅÅÅÅ-MM-DD).
-//   lonnsaar               Året lønnen skal være fra.
+//   lonnsaar               Året det innberettede beløpet gjelder.
 //   aarsavgiftMin/-Maks    Laveste og høyeste årsavgift til MEF i kroner.
 //   mvaProsent             Mva på serviceavgiften, i hele prosent.
 //   halvaar                Fakturaperiodene: navn, startdato og antall dager.
 //   kilde                  Hvor satsene kommer fra.
-//   grupper                Gruppe, lønn fra og med (kr) og serviceavgift per år (kr).
+//   grupper                Gruppe, innberettet beløp fra og med (kr) og serviceavgift per år (kr).
 //                          «Til og med» er neste gruppes «fra» minus 1.
 //                          Siste gruppe har ingen øvre grense.
 
