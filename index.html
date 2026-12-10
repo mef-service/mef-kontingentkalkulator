@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Kontingentkalkulator – MEF (prototype)</title>
 <meta name="description" content="Se hva MEF-medlemskapet koster for din bedrift. Prototype med veiledende beløp.">
+<link rel="canonical" href="https://kontingentkalkulator.mef.no/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nb_NO">
 <meta property="og:site_name" content="Maskinentreprenørenes Forbund">
@@ -44,7 +45,7 @@
     --infokant: var(--gronn-300);       /* venstrekant på infoboksen */
     --sirkel: var(--gronn-200);         /* sirklene i «Slik regner kalkulatoren» */
     --sirkel-tekst: var(--gronn-700);   /* 7,9:1 */
-    --uthevet: var(--gronn-200);        /* gruppen til lønnen i tabellen */
+    --uthevet: var(--gronn-200);        /* gruppen til beløpet i tabellen */
     --kort-bakgrunn: var(--gronn-700);  /* resultatkortet */
     --kort-tekst: var(--hvit);          /* 11,7:1 */
     --kort-dempet: var(--gronn-200);    /* etiketter og tomtilstand i kortet. 7,9:1 */
@@ -222,7 +223,9 @@
   }
   .tall dt { color: var(--kort-dempet); }
   .tall dd { margin: 0 0 0 auto; font-weight: bold; text-align: right; }
-  .lokal { font-size: 0.875rem; margin: 0 0 1.25rem; }
+  .notater { font-size: 0.875rem; margin: 0 0 1.25rem; }
+  .notater p { margin: 0 0 0.375rem; }
+  .notater p:last-child { margin-bottom: 0; }
   .handlinger { margin-top: auto; display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .handling {
     font: inherit;
@@ -377,18 +380,19 @@
 
   <section class="kalkulator" aria-label="Kalkulator">
     <form class="skjema" id="skjema" novalidate>
-      <label class="etikett" for="lonn">Bedriftens lønn i <span id="lonnsaar"></span></label>
+      <label class="etikett" for="lonn">Innberettet beløp for <span id="lonnsaar"></span></label>
       <div class="belop">
         <input id="lonn" name="lonn" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" maxlength="30" aria-describedby="lonnFeil lonnHjelp lonnHjelp2">
         <span aria-hidden="true">kr</span>
       </div>
       <p class="feil" id="lonnFeil"></p>
-      <p class="hjelp" id="lonnHjelp">Lønnsinnberettet beløp er grunnlaget for arbeidsgiveravgift, uten tilskudd og premier til pensjonsordning. Det er altså lønn, ikke omsetning.</p>
+      <p class="hjelp" id="lonnHjelp">Lønn og andre ytelser som er grunnlag for arbeidsgiveravgift i a-meldingen, for eksempel firmabil og andre naturalytelser, og kilometergodtgjørelse og diett over skattefri sats. Tilskudd og premier til pensjon holdes utenfor. Det er ikke omsetning.</p>
       <p class="hjelp" id="lonnHjelp2">Enkeltpersonforetak, ANS og andre uten lønnsinnberetning: skriv 0.</p>
       <button type="button" class="vis-hjelp" id="visHjelp" aria-expanded="false" aria-controls="hjelpeliste">Hvor finner jeg tallet?</button>
       <ul class="hjelpeliste" id="hjelpeliste" hidden>
         <li>I <a href="https://www.skatteetaten.no/bedrift-og-organisasjon/arbeidsgiver/a-meldingen/hjelp/avstemming/" target="_blank" rel="noopener noreferrer">avstemmingsinformasjonen<span class="sr-only"> (åpnes i ny fane)</span></a> for a-meldingen hos Skatteetaten. Bruk summen for hele <span id="hjelpLonnsaar"></span> av grunnlaget for arbeidsgiveravgift av lønn og godtgjørelse, ikke grunnlaget for pensjon.</li>
         <li>I lønnssystemet, eller hos regnskapsføreren.</li>
+        <li>A-meldingen for desember leveres i januar, så summen for hele året er klar lenge før årsregnskapet.</li>
         <li>Tallet gjelder bare dette selskapet, ikke hele konsernet.</li>
         <li>Har du ikke tallet nå? Et anslag holder for å se omtrent hva medlemskapet koster.</li>
       </ul>
@@ -396,7 +400,7 @@
 
     <section class="resultat" id="resultat" aria-labelledby="resultatTittel">
       <h2 class="sr-only" id="resultatTittel">Resultat</h2>
-      <p class="tom" id="tom">Skriv inn lønnen for å se hva medlemskapet koster.</p>
+      <p class="tom" id="tom">Skriv inn beløpet for å se hva medlemskapet koster.</p>
       <div class="innhold" id="innhold" hidden>
         <p class="fra" id="rFra"></p>
         <p class="verdi" id="rSum"></p>
@@ -408,7 +412,10 @@
           <div class="rad"><dt id="rMvaEtikett"></dt><dd id="rMva"></dd></div>
           <div class="rad"><dt id="rHalvaarEtikett"></dt><dd id="rHalvaar"></dd></div>
         </dl>
-        <p class="lokal">Lokalkontingent til avdelingen kommer i tillegg.</p>
+        <div class="notater">
+          <p>Lokalkontingent til avdelingen kommer i tillegg. Den fastsettes av avdelingens årsmøte og faktureres én gang i året, sammen med årsavgiften for 2. halvår.</p>
+          <p>Beregningen er veiledende. Det er fakturaene fra MEF og MEF Service AS som gjelder.</p>
+        </div>
         <div class="handlinger">
           <button type="button" class="handling" id="kopier">Kopier resultat</button>
           <button type="button" class="handling sekundaer" id="skrivUt">Skriv ut</button>
@@ -421,9 +428,9 @@
   <section class="metode" aria-labelledby="metodeTittel">
     <h2 id="metodeTittel">Slik regner kalkulatoren</h2>
     <ol class="steg" role="list">
-      <li>Lønnen plasserer bedriften i en av <span id="antallGrupper"></span> grupper.</li>
-      <li>Kontingenten er årsavgift til MEF (<span id="stegSats"></span> av lønnen, minst <span id="stegMin"></span> og høyst <span id="stegMaks"></span>) pluss serviceavgift til MEF Service AS etter gruppen.</li>
-      <li>Kontingenten faktureres forskuddsvis per halvår etter antall dager.</li>
+      <li>Det innberettede beløpet plasserer bedriften i en av <span id="antallGrupper"></span> grupper.</li>
+      <li>Kontingenten er årsavgift til MEF (<span id="stegSats"></span> av beløpet, minst <span id="stegMin"></span> og høyst <span id="stegMaks"></span>) pluss serviceavgift til MEF Service AS etter gruppen.</li>
+      <li>Kontingenten faktureres forskuddsvis per halvår etter antall dager. Melder bedriften seg inn midt i et halvår, betaler den bare for dagene som er igjen.</li>
     </ol>
     <p id="avvik"></p>
     <button type="button" class="vis-tabell" id="visTabell" aria-expanded="false" aria-controls="tabellboks">Vis tabellen</button>
@@ -433,7 +440,7 @@
         <table class="grupper">
           <caption class="sr-only">Grupper og serviceavgift</caption>
           <thead>
-            <tr><th scope="col">Gruppe</th><th scope="col">Lønn fra–til, kr</th><th scope="col">Serviceavgift<br>per år, kr</th></tr>
+            <tr><th scope="col">Gruppe</th><th scope="col">Innberettet beløp fra–til, kr</th><th scope="col">Serviceavgift<br>per år, kr</th></tr>
           </thead>
           <tbody id="tabellRader"></tbody>
         </table>
@@ -451,7 +458,7 @@
 <script type="module">
 import { KONTINGENTTABELLER } from "./data/kontingenttabeller.js";
 import { beregnKontingent, dagensDato, lavereEnnTabellen, lesLonn, tilOgMed, velgVisning } from "./src/kontingent.js";
-import { aarsavgiftSats, dato, kr, millioner, oreSomKr, prosent, resultatSomTekst, spenn, tall } from "./src/format.js";
+import { ADRESSE_TEKST, LOKAL_TEKST, VEILEDENDE_TEKST, aarsavgiftSats, dato, kr, millioner, oreSomKr, prosent, resultatSomTekst, spenn, tall } from "./src/format.js";
 
 const el = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -482,7 +489,7 @@ function fyllTekster() {
 
   const avvik = lavereEnnTabellen(tabell);
   if (avvik) {
-    el("avvik").textContent = `For lønn mellom ${millioner(avvik.fra)} og ${millioner(avvik.til)} mill. kr kan beløpet være litt lavere enn summen i kontingentbrevets tabell, fordi årsavgiften regnes av faktisk lønn.`;
+    el("avvik").textContent = `For beløp mellom ${millioner(avvik.fra)} og ${millioner(avvik.til)} mill. kr kan kontingenten bli litt lavere enn i kontingentbrevets tabell. Årsavgiften i tabellen er et anslag, mens fakturaen bruker ${aarsavgiftSats()} av det faktiske beløpet.`;
   } else {
     el("avvik").hidden = true;
   }
@@ -556,7 +563,7 @@ function oppdater() {
   const tom = felt.value.trim() === "";
   const lonn = lesLonn(felt.value);
   const ugyldig = !tom && lonn === null;
-  el("lonnFeil").textContent = ugyldig ? "Skriv lønnen som et tall, for eksempel 4 500 000." : "";
+  el("lonnFeil").textContent = ugyldig ? "Skriv beløpet som et tall, for eksempel 4 500 000." : "";
   felt.setAttribute("aria-invalid", String(ugyldig));
 
   if (lonn === null) {
@@ -571,7 +578,7 @@ function oppdater() {
 
   const r = beregnKontingent(tabell, lonn, halvaar);
   sisteResultat = r;
-  el("rFra").textContent = `Lønn på ${kr(r.lonn)} gir`;
+  el("rFra").textContent = `Innberettet beløp på ${kr(r.lonn)} gir`;
   el("rSum").textContent = kr(r.sumPerAar);
   el("rGruppe").textContent = `${r.gruppe} av ${r.antallGrupper} (${spenn(r.gruppeFra, r.gruppeTil)})`;
   el("rAarsavgift").textContent = kr(r.aarsavgift);
@@ -582,7 +589,7 @@ function oppdater() {
   el("innhold").hidden = false;
   merkGruppe(r.gruppe);
   lagUtskrift();
-  kunngjor(`Lønn på ${kr(r.lonn)} gir ${kr(r.sumPerAar)} per år, uten mva. Gruppe ${r.gruppe} av ${r.antallGrupper}.`);
+  kunngjor(`Innberettet beløp på ${kr(r.lonn)} gir ${kr(r.sumPerAar)} per år, uten mva. Gruppe ${r.gruppe} av ${r.antallGrupper}.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -597,10 +604,10 @@ function lagUtskrift() {
   ut.innerHTML = `
     <div class="ut">
       <h1>Kontingent for MEF-medlemskap</h1>
-      <p class="intro">Veiledende beregning for en bedrift med lønn på ${kr(r.lonn)} i ${esc(tabell.lonnsaar)}, etter satsene som gjelder fra ${dato(tabell.gyldigFra)} til ${dato(tabell.gyldigTil)}.</p>
+      <p class="intro">Veiledende beregning for en bedrift med innberettet beløp på ${kr(r.lonn)} i ${esc(tabell.lonnsaar)}, etter satsene som gjelder fra ${dato(tabell.gyldigFra)} til ${dato(tabell.gyldigTil)}.</p>
       <p>${esc(el("lonnHjelp").textContent)}</p>
       <table>
-        <tr><th>Lønn i ${esc(tabell.lonnsaar)}</th><td>${kr(r.lonn)}</td></tr>
+        <tr><th>Innberettet beløp for ${esc(tabell.lonnsaar)}</th><td>${kr(r.lonn)}</td></tr>
         <tr><th>Gruppe</th><td>${r.gruppe} av ${r.antallGrupper} (${spenn(r.gruppeFra, r.gruppeTil)})</td></tr>
         <tr><th>Årsavgift til MEF</th><td>${kr(r.aarsavgift)}</td></tr>
         <tr><th>Serviceavgift til MEF Service AS</th><td>${kr(r.serviceavgift)}</td></tr>
@@ -615,16 +622,16 @@ function lagUtskrift() {
         <tr><th>Faktura for serviceavgiften, med mva</th><td>${kr(h.fakturaService)}</td></tr>
         <tr class="hoved"><th>Sum for halvåret, uten mva</th><td>${kr(h.sumUtenMva)}</td></tr>
       </table>
-      <p>Lokalkontingent til avdelingen kommer i tillegg.</p>
+      <p>${esc(LOKAL_TEKST)}</p>
       <h2>Slik regner kalkulatoren</h2>
       <ol>${[...document.querySelectorAll(".steg li")].map((li) => `<li>${esc(li.textContent)}</li>`).join("")}</ol>
       ${avvik}
-      <p class="kilde">Kilde: ${esc(tabell.kilde)}. Beløpene er veiledende. Skrevet ut ${skrevetUt}.</p>
+      <p class="kilde">Kilde: ${esc(tabell.kilde)}. ${esc(VEILEDENDE_TEKST)} ${esc(ADRESSE_TEKST)} Skrevet ut ${skrevetUt}.</p>
     </div>`;
 }
 
 // ---------------------------------------------------------------------------
-// Knapper og sporing (Vercel Web Analytics). Lønn og gruppe sendes aldri med.
+// Knapper og sporing (Vercel Web Analytics). Beløp og gruppe sendes aldri med.
 
 function spor(navn) {
   try { window.va("event", { name: navn }); } catch (e) {}

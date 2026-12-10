@@ -1,18 +1,18 @@
 # Kontingentkalkulator for MEF
 
-Prototype der en bedrift skriver inn lønnen sin og ser hva MEF-medlemskapet koster: gruppe, årsavgift til MEF, serviceavgift til MEF Service AS, mva og beløpet for neste halvårsfaktura.
+Prototype der en bedrift skriver inn det innberettede beløpet sitt og ser hva MEF-medlemskapet koster: gruppe, årsavgift til MEF, serviceavgift til MEF Service AS, mva og beløpet for neste halvårsfaktura.
 
 Siden er laget for mobil først, fordi regionsjefene viser den på telefonen. Beløpene er veiledende.
 
 ## Slik er den bygget
 
-En statisk side uten byggesteg, uten backend og uten innlogging. Lønnen som skrives inn, blir i nettleseren og sendes ikke noe sted.
+En statisk side uten byggesteg, uten backend og uten innlogging. Beløpet som skrives inn, blir i nettleseren og sendes ikke noe sted.
 
 | Fil | Innhold |
 |---|---|
 | `index.html` | Siden: oppsett, stil, utskriftsversjon og koden som kobler skjema og resultat |
 | `data/kontingenttabeller.js` | Kontingenttabellene, én per periode |
-| `src/kontingent.js` | Reglene som rene funksjoner: lønn, gruppe, avgifter, halvår og valg av tabell |
+| `src/kontingent.js` | Reglene som rene funksjoner: beløp, gruppe, avgifter, halvår og valg av tabell |
 | `src/format.js` | Tallformat og teksten til «Kopier resultat» |
 | `test/kontingent.test.js` | Enhetstester |
 | `test/vercel.test.js` | Tester at `vercel.json` har noindex og riktig omdirigering |
@@ -39,9 +39,12 @@ npm test
 
 ## Legge til neste kontingenttabell
 
-1. Åpne `data/kontingenttabeller.js` og legg til et nytt objekt i lista. Kopier gjerne det forrige og endre verdiene.
-2. Kjør `npm test`. Testene sjekker at halvårene henger sammen med gyldighetsperioden, at gruppene starter på 0 og stiger, og at ingen tabeller overlapper.
-3. Lag en PR og kontroller forhåndsvisningen.
+Ny tabell legges inn hver juni, før den gjelder fra 1. juli.
+
+1. Hent grupper og serviceavgift fra kontingentproduktene i Dynamics, og laveste og høyeste årsavgift fra vedtektene. Disse kan bli indeksregulert fra 1.7.2027. Kontingentbrevets tabell er et bilde, og årsavgiften i den er bare et anslag. Bruk den som kontroll, rad for rad.
+2. Åpne `data/kontingenttabeller.js` og legg til et nytt objekt i lista. Kopier gjerne det forrige og endre verdiene.
+3. Kjør `npm test`. Testene sjekker at halvårene henger sammen med gyldighetsperioden, at gruppene starter på 0 og stiger, og at ingen tabeller overlapper.
+4. Lag en PR og kontroller forhåndsvisningen.
 
 Ingen annen kode må endres. Datoer, lønnsår, satser og tekstene på siden hentes fra tabellen.
 
@@ -50,7 +53,7 @@ Feltene i en tabell:
 | Felt | Eksempel | Forklaring |
 |---|---|---|
 | `gyldigFra`, `gyldigTil` | `"2026-07-01"`, `"2027-06-30"` | Første og siste dag tabellen gjelder |
-| `lonnsaar` | `2025` | Året lønnen skal være fra |
+| `lonnsaar` | `2025` | Året det innberettede beløpet gjelder |
 | `aarsavgiftMin`, `aarsavgiftMaks` | `9_000`, `19_350` | Laveste og høyeste årsavgift til MEF |
 | `mvaProsent` | `25` | Mva på serviceavgiften |
 | `halvaar` | `{ navn: "1. halvår 2027", start: "2027-01-01", dager: 181 }` | Fakturaperiodene |
@@ -59,13 +62,15 @@ Feltene i en tabell:
 
 ## Regler
 
-1. Lønnen er bedriftens samlede lønn i lønnsåret, i hele kroner. Mellomrom og punktum godtas som tusenskille, og desimaler kuttes.
-2. Gruppen er den høyeste gruppen der «fra og med» er mindre enn eller lik lønnen.
-3. Årsavgift til MEF er 0,2 % av lønnen, men minst og høyst beløpene i tabellen. Den avrundes til hele kroner og har ikke mva.
+1. Inndata er bedriftens innberettede beløp i lønnsåret, i hele kroner: lønn og andre ytelser som er grunnlag for arbeidsgiveravgift i a-meldingen, uten tilskudd og premier til pensjon. Det er ikke det samme som lønn. Firmabil og andre naturalytelser, og kilometergodtgjørelse og diett over skattefri sats, er med. Mellomrom og punktum godtas som tusenskille, og desimaler kuttes. I koden heter tallet fortsatt `lonn`.
+2. Gruppen er den høyeste gruppen der «fra og med» er mindre enn eller lik beløpet.
+3. Årsavgift til MEF er 0,2 % av beløpet, men minst og høyst beløpene i tabellen. Den avrundes til hele kroner og har ikke mva. Slik regner Dynamics når fakturaene lages, bekreftet av økonomi 4.12.2026.
 4. Serviceavgift til MEF Service AS er gruppens beløp, med mva i tillegg.
 5. Kontingent per år uten mva er årsavgift pluss serviceavgift.
 6. Hvert halvår regnes hver avgift for seg: årsbeløp × dager / 365, avrundet til hele kroner. Mva er satsen av det avrundede halvårsbeløpet for serviceavgiften. Fakturasummen for serviceavgiften avrundes til hele kroner.
 7. Avrundingen er vanlig (0,5 opp). Alt regnes med heltall i kroner og øre, så det blir ingen flyttallsfeil.
+8. Innmelding midt i et halvår regnes per dag. Kalkulatoren viser hele halvår og nevner dette i en tekst.
+9. Lokalkontingent til avdelingen fastsettes av avdelingens årsmøte og faktureres én gang i året, sammen med årsavgiften for 2. halvår. Den er ikke med i beregningen, bare i en tekst.
 
 ### Hvilken tabell og hvilket halvår vises
 
@@ -77,11 +82,11 @@ Fakturaen sendes i forkant, så kalkulatoren viser halvåret som inneholder dato
 
 ## Publisering
 
-Siden publiseres på Vercel som statiske filer. `package.json` har ikke noe byggeskript, så Vercel serverer filene direkte.
+Siden publiseres på Vercel som statiske filer på https://kontingentkalkulator.mef.no. `package.json` har ikke noe byggeskript, så Vercel serverer filene direkte.
 
 Siden skal ikke indekseres av søkemotorer. Det er sikret både med `<meta name="robots" content="noindex, nofollow">` og med `X-Robots-Tag` i `vercel.json`.
 
-Vercel Web Analytics teller sidevisninger og klikk på «Kopier resultat», «Skriv ut», «Vis tabellen» og «Hvor finner jeg tallet?». «Vis tabellen» og «Hvor finner jeg tallet?» telles når de åpnes. Lønn og gruppe sendes ikke med.
+Vercel Web Analytics teller sidevisninger og klikk på «Kopier resultat», «Skriv ut», «Vis tabellen» og «Hvor finner jeg tallet?». «Vis tabellen» og «Hvor finner jeg tallet?» telles når de åpnes. Beløp og gruppe sendes ikke med.
 
 ### Omdirigering fra vercel.app
 

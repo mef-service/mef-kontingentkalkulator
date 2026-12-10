@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { KONTINGENTTABELLER } from "../data/kontingenttabeller.js";
 import {
@@ -16,7 +17,7 @@ import {
   mvaIOre,
   velgVisning,
 } from "../src/kontingent.js";
-import { dato, millioner, oreSomKr, renTekst, resultatSomTekst, spenn } from "../src/format.js";
+import { ADRESSE_TEKST, LOKAL_TEKST, VEILEDENDE_TEKST, dato, millioner, oreSomKr, renTekst, resultatSomTekst, spenn } from "../src/format.js";
 
 const TABELL = KONTINGENTTABELLER[0];
 const HALVAAR_1_2027 = TABELL.halvaar[1];
@@ -250,16 +251,61 @@ describe("tekster", () => {
     assert.equal(
       tekst,
       [
-        "MEF-kontingent for lønn på 22 350 000 kr i 2025",
+        "MEF-kontingent for innberettet beløp på 22 350 000 kr i 2025",
         "Gruppe 16 av 50 (21 161 001-25 000 000 kr)",
         "Årsavgift til MEF: 19 350 kr",
         "Serviceavgift til MEF Service AS: 61 550 kr + 25 % mva (15 387,50 kr)",
         "Sum per år uten mva: 80 900 kr",
         "1. halvår 2027 (181 dager): 40 117 kr uten mva",
-        "Lokalkontingent til avdelingen kommer i tillegg.",
-        "Veiledende beløp. Kilde: Kontingentbrev 27.11.2026.",
+        "Lokalkontingent til avdelingen kommer i tillegg. Den fastsettes av avdelingens årsmøte og faktureres én gang i året, sammen med årsavgiften for 2. halvår.",
+        "Beregningen er veiledende. Det er fakturaene fra MEF og MEF Service AS som gjelder.",
+        "Kilde: Kontingentbrev 27.11.2026.",
+        "Beregningen kan gjøres på kontingentkalkulator.mef.no.",
       ].join("\n"),
     );
     assert.doesNotMatch(tekst, /[  –]/);
+  });
+});
+
+describe("siden", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+  it("har canonical til kontingentkalkulator.mef.no og nevner ikke vercel.app", () => {
+    assert.match(html, /<link rel="canonical" href="https:\/\/kontingentkalkulator\.mef\.no\/">/);
+    assert.doesNotMatch(html, /vercel\.app/);
+  });
+
+  it("er fortsatt merket «Prototype» og skal ikke indekseres", () => {
+    assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+    assert.match(html, /<span class="merke">Prototype<\/span>/);
+  });
+
+  it("sier under resultatet at beregningen er veiledende, med samme setning som «Kopier resultat»", () => {
+    assert.ok(html.includes(`<p>${VEILEDENDE_TEKST}</p>`));
+  });
+
+  it("utskriften bruker de samme setningene som «Kopier resultat»", () => {
+    assert.ok(html.includes("${esc(VEILEDENDE_TEKST)} ${esc(ADRESSE_TEKST)}"));
+    assert.doesNotMatch(html, /Beløpene er veiledende/);
+    assert.match(ADRESSE_TEKST, /kontingentkalkulator\.mef\.no/);
+  });
+
+  it("lokalkontingenten har samme tekst under resultatet, i utskriften og i «Kopier resultat»", () => {
+    assert.ok(html.includes(`<p>${LOKAL_TEKST}</p>`));
+    assert.ok(html.includes("<p>${esc(LOKAL_TEKST)}</p>"));
+    assert.ok(resultatSomTekst(TABELL, beregnKontingent(TABELL, 0, HALVAAR_1_2027)).includes(LOKAL_TEKST));
+    assert.equal(html.split("Lokalkontingent til avdelingen").length - 1, 1, "teksten skal bare stå ett sted i index.html");
+  });
+
+  it("kaller tallet innberettet beløp, ikke lønn", () => {
+    assert.match(html, /Innberettet beløp for <span id="lonnsaar">/);
+    assert.match(html, /firmabil og andre naturalytelser, og kilometergodtgjørelse og diett over skattefri sats/);
+    assert.doesNotMatch(html, /Det er altså lønn/);
+    assert.doesNotMatch(html, /Bedriftens lønn|Lønn på|lønn på|Skriv lønnen|Skriv inn lønnen|Lønnen plasserer|av lønnen|Lønn fra–til/);
+  });
+
+  it("forklarer innmelding midt i et halvår og at årsavgiften i brevets tabell er et anslag", () => {
+    assert.match(html, /Melder bedriften seg inn midt i et halvår, betaler den bare for dagene som er igjen\./);
+    assert.match(html, /Årsavgiften i tabellen er et anslag/);
   });
 });

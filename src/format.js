@@ -31,23 +31,34 @@ export const dato = (iso) => {
 /** 4367001 -> «4,4» (millioner med én desimal) */
 export const millioner = (n) => enDesimal.format(n / 1_000_000);
 
-/** Lønnsintervall for en gruppe: «21 161 001–25 000 000 kr», eller «fra 300 000 001 kr» for siste gruppe. */
+/** Beløpsintervall for en gruppe: «21 161 001–25 000 000 kr», eller «fra 300 000 001 kr» for siste gruppe. */
 export const spenn = (fra, til) => (til === null ? `fra ${kr(fra)}` : `${tall(fra)}–${kr(til)}`);
 
 /** Gjør teksten trygg for SMS og e-post: vanlige mellomrom og bindestrek. */
 export const renTekst = (s) => s.replace(/[   ]/g, " ").replace(/[–—]/g, "-");
 
+/** Står under resultatet, i utskriften og i teksten fra «Kopier resultat». */
+export const VEILEDENDE_TEKST = "Beregningen er veiledende. Det er fakturaene fra MEF og MEF Service AS som gjelder.";
+
+/** Står under resultatet, i utskriften og i teksten fra «Kopier resultat». Beløpet varierer per avdeling og står derfor ikke. */
+export const LOKAL_TEKST = "Lokalkontingent til avdelingen kommer i tillegg. Den fastsettes av avdelingens årsmøte og faktureres én gang i året, sammen med årsavgiften for 2. halvår.";
+
+/** Står i utskriften og til slutt i teksten fra «Kopier resultat». */
+export const ADRESSE_TEKST = "Beregningen kan gjøres på kontingentkalkulator.mef.no.";
+
 /** Resultatet som ren tekst til «Kopier resultat». */
 export function resultatSomTekst(tabell, r) {
   const linjer = [
-    `MEF-kontingent for lønn på ${kr(r.lonn)} i ${tabell.lonnsaar}`,
+    `MEF-kontingent for innberettet beløp på ${kr(r.lonn)} i ${tabell.lonnsaar}`,
     `Gruppe ${r.gruppe} av ${r.antallGrupper} (${spenn(r.gruppeFra, r.gruppeTil)})`,
     `Årsavgift til MEF: ${kr(r.aarsavgift)}`,
     `Serviceavgift til MEF Service AS: ${kr(r.serviceavgift)} + ${prosent(tabell.mvaProsent)} mva (${oreSomKr(r.mvaOre)})`,
     `Sum per år uten mva: ${kr(r.sumPerAar)}`,
     `${r.halvaar.navn} (${r.halvaar.dager} dager): ${kr(r.halvaar.sumUtenMva)} uten mva`,
-    "Lokalkontingent til avdelingen kommer i tillegg.",
-    `Veiledende beløp. Kilde: ${tabell.kilde}.`,
+    LOKAL_TEKST,
+    VEILEDENDE_TEKST,
+    `Kilde: ${tabell.kilde}.`,
+    ADRESSE_TEKST,
   ];
   return renTekst(linjer.join("\n"));
 }
