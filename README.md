@@ -15,7 +15,8 @@ En statisk side uten byggesteg, uten backend og uten innlogging. Beløpet som sk
 | `src/kontingent.js` | Reglene som rene funksjoner: beløp, gruppe, avgifter, halvår og valg av tabell |
 | `src/format.js` | Tallformat og teksten til «Kopier resultat» |
 | `test/kontingent.test.js` | Enhetstester |
-| `vercel.json` | Sender `X-Robots-Tag: noindex` på alle filer |
+| `test/vercel.test.js` | Tester at `vercel.json` har noindex og riktig omdirigering |
+| `vercel.json` | Sender `X-Robots-Tag: noindex` på alle filer og omdirigerer fra vercel.app |
 | `package.json` | Bare for å kjøre testene. Ingen avhengigheter |
 
 ## Kjøre lokalt
@@ -86,3 +87,9 @@ Siden publiseres på Vercel som statiske filer på https://kontingentkalkulator.
 Siden skal ikke indekseres av søkemotorer. Det er sikret både med `<meta name="robots" content="noindex, nofollow">` og med `X-Robots-Tag` i `vercel.json`.
 
 Vercel Web Analytics teller sidevisninger og klikk på «Kopier resultat», «Skriv ut», «Vis tabellen» og «Hvor finner jeg tallet?». «Vis tabellen» og «Hvor finner jeg tallet?» telles når de åpnes. Beløp og gruppe sendes ikke med.
+
+### Omdirigering fra vercel.app
+
+`vercel.json` sender alle besøk på `mef-kontingentkalkulator.vercel.app` videre til samme sti på https://kontingentkalkulator.mef.no. Regelen gjelder bare den verten (`has` med `type: "host"`), så forhåndsvisninger og andre Vercel-adresser blir ikke omdirigert.
+
+Omdirigeringen er midlertidig (`"permanent": false`, statuskode 307). For å gjøre den permanent (308), sett `"permanent": true` og oppdater testen i `test/vercel.test.js`.
