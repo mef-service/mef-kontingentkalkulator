@@ -11,6 +11,7 @@ En statisk side uten byggesteg, uten backend og uten innlogging. Beløpet som sk
 | Fil | Innhold |
 |---|---|
 | `index.html` | Siden: oppsett, stil, utskriftsversjon og koden som kobler skjema og resultat |
+| `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` | Fane-ikon og ikon på hjemskjerm: tannhjulet fra MEF-logoen |
 | `data/kontingenttabeller.js` | Kontingenttabellene, én per periode |
 | `src/kontingent.js` | Reglene som rene funksjoner: beløp, gruppe, avgifter, halvår og valg av tabell |
 | `src/format.js` | Tallformat og teksten til «Kopier resultat» |
