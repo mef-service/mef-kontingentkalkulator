@@ -275,9 +275,9 @@ describe("siden", () => {
     assert.doesNotMatch(html, /vercel\.app/);
   });
 
-  it("er fortsatt merket «Prototype» og skal ikke indekseres", () => {
+  it("skal ikke indekseres og har ikke lenger prototypemerket oppe til høyre", () => {
     assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-    assert.match(html, /<span class="merke">Prototype<\/span>/);
+    assert.doesNotMatch(html, /class="merke"/);
   });
 
   it("sier under resultatet at beregningen er veiledende, med samme setning som «Kopier resultat»", () => {
@@ -299,7 +299,7 @@ describe("siden", () => {
 
   it("kaller tallet innberettet beløp, ikke lønn", () => {
     assert.match(html, /Innberettet beløp for <span id="lonnsaar">/);
-    assert.match(html, /firmabil og andre naturalytelser, og kilometergodtgjørelse og diett over skattefri sats/);
+    assert.match(html, /firmabil, andre naturalytelser og kilometergodtgjørelse og diett over skattefri sats/);
     assert.doesNotMatch(html, /Det er altså lønn/);
     assert.doesNotMatch(html, /Bedriftens lønn|Lønn på|lønn på|Skriv lønnen|Skriv inn lønnen|Lønnen plasserer|av lønnen|Lønn fra–til/);
   });
