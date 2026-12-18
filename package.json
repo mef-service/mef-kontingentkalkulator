@@ -2,7 +2,7 @@
   "name": "mef-kontingentkalkulator",
   "version": "0.1.0",
   "private": true,
-  "description": "Kontingentkalkulator for MEF (prototype). Statisk side uten byggesteg.",
+  "description": "Kontingentkalkulator for MEF. Statisk side uten byggesteg.",
   "type": "module",
   "scripts": {
     "test": "node --test"
