@@ -280,6 +280,10 @@ describe("siden", () => {
     assert.doesNotMatch(html, /class="merke"/);
   });
 
+  it("kaller ikke lenger siden en prototype", () => {
+    assert.doesNotMatch(html, /prototype/i);
+  });
+
   it("sier under resultatet at beregningen er veiledende, med samme setning som «Kopier resultat»", () => {
     assert.ok(html.includes(`<p>${VEILEDENDE_TEKST}</p>`));
   });

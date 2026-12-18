@@ -1,6 +1,6 @@
 # Kontingentkalkulator for MEF
 
-Prototype der en bedrift skriver inn det innberettede beløpet sitt og ser hva MEF-medlemskapet koster: gruppe, årsavgift til MEF, serviceavgift til MEF Service AS, mva og beløpet for neste halvårsfaktura.
+Kalkulator der en bedrift skriver inn det innberettede beløpet sitt og ser hva MEF-medlemskapet koster: gruppe, årsavgift til MEF, serviceavgift til MEF Service AS, mva og beløpet for neste halvårsfaktura.
 
 Siden er laget for mobil først, fordi regionsjefene viser den på telefonen. Beløpene er veiledende.
 
